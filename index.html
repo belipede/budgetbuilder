@@ -331,6 +331,109 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .scr.dark .potbtns button{background:#1c1c1e}
 .pwrow{display:flex;gap:10px;justify-content:center}
 .pwrow input{width:64px;text-align:center}
+/* ===== Fluid layer: soft surfaces, no hairlines, rounded type, springy motion ===== */
+.scr{--card:#ffffffc7;--card2:#ffffff;--shadow:0 1px 1px #5a2a1a08,0 10px 30px -14px #5a2a1a2e;--r:24px;--spring:cubic-bezier(.22,1.2,.36,1);--ease:cubic-bezier(.2,.8,.2,1);
+  background:radial-gradient(120% 50% at 85% -8%,#ffd9cc 0,#ffd9cc00 60%),radial-gradient(90% 40% at -10% 10%,#ffe9d6 0,#ffe9d600 60%),#f7f3f0}
+body{background:#f7f3f0}
+.scr.dark{--card:#1f1a19b8;--card2:#262020;--shadow:0 1px 0 #ffffff08 inset,0 12px 30px -16px #000;background:radial-gradient(120% 50% at 85% -8%,#5a1612 0,#5a161200 60%),radial-gradient(90% 40% at -10% 10%,#3a1d10 0,#3a1d1000 60%),#0d0a0a}
+.lt,.hero .big,.amtin input,.amtin span,.sh,.wkg>summary .v,.stat3 b,.monthnav b{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+.lt{font-size:36px;letter-spacing:-.6px;margin:10px 6px 2px}
+.subt{margin:0 6px 18px}
+.sh{font-size:21px;font-weight:650;margin:30px 6px 10px}
+.foot{margin:8px 18px 0;font-size:13px;opacity:.9}
+/* surfaces */
+.scr .list,.scr .cal,.scr .perf,.scr .stat3 div,.scr .prev,.scr .wkg,.scr .verdict,.scr .sug{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.scr.dark .list,.scr.dark .cal,.scr.dark .perf,.scr.dark .stat3 div,.scr.dark .prev,.scr.dark .wkg,.scr.dark .verdict,.scr.dark .sug{background:var(--card)}
+.scr .row,.scr .fld,.scr.dark .row,.scr.dark .fld{background:transparent}
+.scr .wkg .list{box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.row+.row:before,.fld+.fld:before{left:var(--inset,66px);right:18px;border-top:1px solid color-mix(in srgb,currentColor 6%,transparent)}
+.row.noic{--inset:18px}.fld+.fld:before{left:18px}
+.row{min-height:58px;padding:0 18px;gap:14px}
+.row .t{padding:13px 0}
+.fld{padding:0 18px;min-height:54px}
+button.row{transition:background .25s var(--ease),transform .35s var(--spring)}
+button.row:active,.scr.dark button.row:active{background:color-mix(in srgb,currentColor 6%,transparent);transform:scale(.985)}
+.ico{width:36px;height:36px;border-radius:50%;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 70%);box-shadow:0 6px 14px -8px var(--c)}
+.ico svg{width:18px;height:18px}
+/* hero: no box, the number floats */
+.scr .hero,.scr.dark .hero{background:none;box-shadow:none;padding:6px 6px 4px}
+.hero .k{font-size:15px}
+.hero .big{font-size:54px;font-weight:700;letter-spacing:-1.6px;line-height:1.05;margin:2px 0 6px;background:linear-gradient(120deg,#1d1512 30%,#b3261e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scr.dark .hero .big{background-image:linear-gradient(120deg,#fff 30%,#ff8a7a)}
+.stack{height:12px;border-radius:99px;gap:3px;margin-top:16px;background:none}
+.stack i{border-radius:99px;transition:width .8s var(--spring)}
+.bar{height:6px;border-radius:99px;margin-top:8px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.bar i{border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,var(--tint)) 65%,#fff),var(--c,var(--tint)));transition:width .9s var(--spring)}
+/* controls */
+.seg{border-radius:99px;padding:3px;background:color-mix(in srgb,currentColor 7%,transparent)}
+.seg button{border-radius:99px;min-height:34px;transition:background .3s var(--ease),box-shadow .3s}
+.srch{border-radius:99px;height:44px;padding:0 16px;background:var(--card);box-shadow:var(--shadow)}
+.wbtn{border-radius:99px;min-height:54px;transition:transform .3s var(--spring)}
+.wbtn:active,.bigbtn:active,.pill:active,.chips button:active{transform:scale(.96)}
+.fab{width:60px;height:60px;bottom:calc(98px + env(safe-area-inset-bottom));background:linear-gradient(150deg,#ff6b5e,#d92b20);box-shadow:0 14px 28px -10px #d92b20cc;transition:transform .4s var(--spring),opacity .25s}
+.monthnav button{background:var(--card);box-shadow:var(--shadow)}
+/* floating tab bar */
+.tabs,.scr.dark .tabs{margin:0 14px calc(env(safe-area-inset-bottom) + 6px);padding:6px;border:0;border-radius:32px;background:color-mix(in srgb,var(--card2) 78%,transparent);box-shadow:0 18px 40px -18px #3b1a14aa,0 0 0 1px color-mix(in srgb,currentColor 5%,transparent)}
+.tabs button{min-height:54px;border-radius:26px;transition:background .35s var(--ease),color .25s}
+.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--tint) 11%,transparent)}
+.tabs button svg{width:25px;height:25px;transition:transform .45s var(--spring)}
+.tabs button[aria-selected=true] svg{transform:translateY(-1px) scale(1.06)}
+.view{padding:0 18px 36px;transform:translateY(14px) scale(.99);transition:opacity .35s var(--ease),transform .55s var(--spring)}
+.view.on{transform:none}
+.view.on>*{animation:rise .6s var(--ease) both}
+.view.on>*:nth-child(2){animation-delay:.03s}.view.on>*:nth-child(3){animation-delay:.06s}.view.on>*:nth-child(4){animation-delay:.09s}.view.on>*:nth-child(5){animation-delay:.12s}.view.on>*:nth-child(6){animation-delay:.15s}.view.on>*:nth-child(n+7){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* sheets */
+.sheet,.scr.dark .sheet{border-radius:30px 30px 0 0;background:#f7f3f0;transition:transform .6s cubic-bezier(.2,1.05,.3,1);box-shadow:0 -20px 50px -20px #0005}
+.scr.dark .sheet,.scr.dark .nav{background:#141010}
+.nav{background:#f7f3f0}
+.grab{width:40px;height:5px;margin-top:8px}
+.dim.on{background:#1d151255;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.toast{border-radius:22px;bottom:calc(104px + env(safe-area-inset-bottom));transition:opacity .3s,transform .5s var(--spring)}
+/* week groups */
+.wkg{margin:0 0 14px}
+.wkg>summary{padding:16px 18px}
+.wkg .dh{text-transform:none;font-size:13px;letter-spacing:0;margin:6px 20px}
+/* one-off income */
+.xhead{display:flex;align-items:center;justify-content:space-between;margin:20px 6px 10px}
+.xhead b{display:block;font-size:17px;font-weight:650}.xhead small{display:block;font-size:13px;color:var(--sec)}
+.pill{border:0;font:inherit;font-size:15px;font-weight:600;padding:9px 16px;border-radius:99px;background:linear-gradient(150deg,#ffb547,#f08c00);color:#fff;cursor:pointer;box-shadow:0 8px 18px -10px #f08c00;transition:transform .35s var(--spring)}
+.xempty{font-size:14px;color:var(--sec);padding:16px 18px;border-radius:var(--r);border:1.5px dashed color-mix(in srgb,currentColor 14%,transparent)}
+.xall{display:block;margin:6px auto 0;font-size:15px}
+.row .v.pos,.amtin.pos input,.amtin.pos span,.scr.dark .amtin.pos input{color:#1f9d55}.scr.dark .row .v.pos,.scr.dark .amtin.pos input,.scr.dark .amtin.pos span{color:#30d158}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 18px}
+.chips button{border:0;font:inherit;font-size:14px;padding:7px 14px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);color:inherit;cursor:pointer;transition:transform .35s var(--spring),background .2s}
+.chips button[aria-pressed=true]{background:#1f9d55;color:#fff}
+.splitcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.splitwrap{position:relative;height:30px;display:flex;align-items:center;margin:0 0 4px}.splitwrap .splitbar{flex:1}
+.splitwrap input[type=range]{position:absolute;inset:-6px -10px;width:calc(100% + 20px);height:42px;opacity:0;margin:0;cursor:pointer;touch-action:none}
+.knob{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0003,0 0 0 .5px #0000001a;transition:left .5s var(--spring);pointer-events:none}
+.splitbar{height:14px;border-radius:99px;background:linear-gradient(90deg,#ffb547,#f08c00);overflow:hidden}
+.splitbar i{display:block;height:100%;background:linear-gradient(90deg,#3ccf7a,#1f9d55);border-radius:99px;transition:width .5s var(--spring)}
+.splitlbl{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--sec)}
+.splitlbl b{display:block;font-size:19px;color:#1d1512;font-family:ui-rounded,-apple-system,sans-serif}
+.scr.dark .splitlbl b{color:#fff}
+.splitlbl span:last-child{text-align:right}
+/* Face ID */
+.facehero{text-align:center;padding:26px 10px 10px}
+.facehero h3{font:650 24px/1.2 ui-rounded,-apple-system,sans-serif;margin:16px 0 6px}
+.facehero p{color:var(--sec);margin:0 10px;font-size:15px}
+.faceic{width:92px;height:92px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#ff6b5e,#d92b20);box-shadow:0 18px 34px -14px #d92b20}
+.faceic svg{width:48px;height:48px}
+.bigbtn{display:block;width:100%;min-height:56px;margin-top:18px;border:0;border-radius:99px;font:inherit;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(150deg,#ff6b5e,#d92b20);box-shadow:0 14px 28px -14px #d92b20;cursor:pointer;transition:transform .35s var(--spring),opacity .2s}
+.bigbtn:disabled{opacity:.55}
+.bigbtn.ghost{background:none;color:var(--tint);box-shadow:none;margin-top:6px}
+.lock{background:radial-gradient(120% 70% at 50% 25%,#5a1a16,#170807)}
+.lock .lbtn{transition:transform .35s var(--spring)}
+.lock .lbtn:active{transform:scale(.95)}
+.lock #faceid.big{flex-direction:column;width:112px;height:112px;border-radius:50%;justify-content:center;gap:6px;font-size:14px;background:#ffffff1f;box-shadow:0 0 0 1px #ffffff26 inset,0 20px 40px -20px #000}
+.lock #faceid.big svg{width:46px;height:46px}
+.lock.fmode #pwf{display:none}
+.lock .lrow{align-items:center}.lock [hidden]{display:none!important}
+.lock.fmode .lrow{display:grid;grid-auto-flow:row;grid-template-columns:repeat(2,auto);justify-content:center;gap:12px}
+.lock.fmode #faceid{grid-column:1/-1;justify-self:center;margin-bottom:14px}
+.lock input{border-radius:99px}
+@media (prefers-reduced-motion:reduce){.view,.view.on>*,.sheet,.tabs button svg,button.row{animation:none!important;transition:opacity .2s!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -358,6 +461,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="bkbanner"></div>
       <div class="sh">Income <small id="incsum"></small></div>
       <div class="list" id="inc"></div>
+      <div id="xinc"></div>
       <div class="foot">Your budget runs from pay day to pay day, not 1st to 31st.</div>
       <div class="sh">Plans <small id="plansum"></small></div>
       <div class="cal" id="cal"></div>
@@ -471,8 +575,11 @@ const incomes = [
   {id:1, n:'Main income', a:1200, f:'monthly', day:1, last:TD, main:true},
   {id:2, n:'Card flips', a:0, f:'irregular', note:'Own pot, not budgeted', flip:true}
 ];
+let extras = [];
+const extraEnv = (k, a, b) => extras.filter(x => x.env == k && x.d >= a && x.d <= b).reduce((t,x) => t + (x.envAmt || 0), 0);
+const extrasIn = (a, b) => extras.filter(x => x.d >= a && x.d <= b);
 const mainInc = () => incomes.find(i => i.main) || incomes[0];
-let CS, CE, CSs, CEs, INCOME = 1200, FACTOR = 1, giftsSaved = 0;
+let REGULAR = 1200, CS, CE, CSs, CEs, INCOME = 1200, FACTOR = 1, giftsSaved = 0;
 let moved = {}, moves = [];
 const camp = new Set(), zeroDays = new Set();
 const ious = [];
@@ -493,7 +600,8 @@ const cycle = () => {
   }
   CSs = ds(CS); CEs = ds(CE);
   INCOME = Math.round(incomes.filter(i => i.f != 'irregular').reduce((a,i) => a + i.a * (i.f == 'monthly' ? 1 : i.f == 'weekly' ? 52/12 : 26/12), 0) * FACTOR);
-  env.forEach(e => e.b = Math.round(e.mb * FACTOR) + (moved[e.k] || 0) + (e.k == 'gifts' ? giftsSaved : 0));
+  REGULAR = INCOME; INCOME += Math.round(extrasIn(CSs, CEs).reduce((a,x) => a + x.a, 0));
+  env.forEach(e => e.b = Math.round(e.mb * FACTOR) + (moved[e.k] || 0) + (e.k == 'gifts' ? giftsSaved : 0) + extraEnv(e.k, CSs, CEs));
 };
 cycle();
 const dLbl = d => d.toLocaleDateString('en-SG', {day:'numeric', month:'short'});
@@ -639,6 +747,7 @@ let rcode = '';
 const tog = (k, l, d) => `<div class="row noic"><span class="t">${l}<small>${d}</small></span><button type="button" class="sw2" role="switch" data-p="${k}" aria-checked="${prefs[k]}" aria-label="${l}"></button></div>`;
 const pickP = (k, l, opts) => `<div class="fld"><label for="pf-${k}">${l}</label><select id="pf-${k}" data-p="${k}">${opts.map(o => `<option ${o == prefs[k] ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
 const applyTheme = () => { const dark = theme == 'dark' || (theme == 'system' && matchMedia('(prefers-color-scheme: dark)').matches); $('scr').classList.toggle('dark', dark); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 const openSettings = () => {
   openSheet(`<div class="nav"><span></span><b>Settings</b><button id="cx">Done</button></div>
@@ -663,7 +772,7 @@ const openSettings = () => {
     <div class="list">${pickP('sweep','Leftovers go to',pots.map(p => p.n))}</div>
     <div class="foot">On pay day, whatever is left in your envelopes and buffer moves into this pot. Gifts is a sinking fund, so it keeps its leftovers.</div>
     <div class="sh">Security</div>
-    <div class="list"><div class="fld"><label for="unlsel">Unlock with</label><select id="unlsel"><option value="pw">Password</option><option value="faceid">Face ID</option><option value="dial">Safe dial</option></select></div>${pickP('auto','Auto-lock',['Immediately','After 1 minute','After 5 minutes'])}${tog('hide','Hide amounts in app switcher','Covers the screen when you leave')}<button type="button" class="row noic" id="chpw"><span class="t">Change password</span><span class="v"><span class="chev">›</span></span></button><button type="button" class="row noic" id="rcv"><span class="t">Recovery code<small>Your only way back in if you forget your password</small></span><span class="v"><span class="chev">›</span></span></button></div>
+    <div class="list"><div class="fld"><label for="unlsel">Unlock with</label><select id="unlsel"><option value="pw">Password</option><option value="faceid">Face ID</option><option value="dial">Safe dial</option></select></div><button type="button" class="row noic" id="fidrow"><span class="t">Face ID<small>${Vault.has('fid') ? 'Set up on this iPhone' : 'Not set up'}</small></span><span class="v"><span class="chev">›</span></span></button>${pickP('auto','Auto-lock',['Immediately','After 1 minute','After 5 minutes'])}${tog('hide','Hide amounts in app switcher','Covers the screen when you leave')}<button type="button" class="row noic" id="chpw"><span class="t">Change password</span><span class="v"><span class="chev">›</span></span></button><button type="button" class="row noic" id="rcv"><span class="t">Recovery code<small>Your only way back in if you forget your password</small></span><span class="v"><span class="chev">›</span></span></button></div>
     <div class="foot" id="unlnote"></div>
     <div class="sh">General</div>
     <div class="list">${pickP('wk','Week starts on',['Monday','Sunday'])}<button type="button" class="row noic" id="bset"><span class="t">Budget amounts<small>Pay, pay day and every envelope</small></span><span class="v"><span class="chev">›</span></span></button><button type="button" class="row noic" id="chfmt"><span class="t">Change format<small>${fmts.find(f => f[0] == fmt)[1]}</small></span><span class="v"><span class="chev">›</span></span></button></div>
@@ -672,10 +781,11 @@ const openSettings = () => {
     <div class="foot">Angpao ${VERSION}. No account, no server, no tracking: your data is encrypted with AES-256 on this phone only.</div>`);
   $('aname').textContent = acct.name;
   $('rcv').onclick = () => openRecovery(false);
+  $('fidrow').onclick = () => { closeSheet(); setTimeout(openFaceSetup, 420); };
   $('chpw').onclick = () => { closeSheet(); setTimeout(openChangePw, 420); };
   $('chfmt').onclick = () => { closeSheet(); setTimeout(() => openFmt(false), 420); };
-  $('unlsel').value = Vault.method(); const un = () => { $('unlnote').textContent = $('unlsel').value == 'faceid' ? 'Face ID needs iOS 18 or later. Your password still works as a backup.' : $('unlsel').value == 'dial' ? 'A 4-number dial combination is quicker but much easier to guess than a password.' : ''; }; un();
-  $('unlsel').onchange = async () => { const v = $('unlsel').value; un(); if (v == 'faceid') { try { await Vault.addFaceID(); toast('Face ID is on.'); } catch (err) { toast(err.message || 'Face ID could not be turned on.'); $('unlsel').value = Vault.method(); un(); } } else if (v == 'dial') { closeSheet(); setTimeout(openSetDial, 420); } else { Vault.setMethod('pw'); } };
+  $('unlsel').value = Vault.method(); const un = () => { $('unlnote').textContent = $('unlsel').value == 'faceid' ? (Vault.has('fid') ? 'Face ID is set up. Tap Face ID below to redo it or turn it off.' : 'Face ID needs iOS 18 or later. Your password still works as a backup.') : $('unlsel').value == 'dial' ? 'A 4-number dial combination is quicker but much easier to guess than a password.' : ''; }; un();
+  $('unlsel').onchange = () => { const v = $('unlsel').value; un(); if (v == 'faceid') { if (Vault.has('fid')) { Vault.setMethod('faceid'); toast('Face ID is on.'); } else { closeSheet(); setTimeout(openFaceSetup, 420); } } else if (v == 'dial') { closeSheet(); setTimeout(openSetDial, 420); } else { Vault.setMethod('pw'); } };
   $('tappaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); const n = addTaps(t); toast(n ? `Added ${n} ${n == 1 ? 'tap' : 'taps'} to Log.` : 'No Apple Pay tap on the clipboard.'); } catch { toast('Allow paste to read the tap.'); } };
   $('tapfile').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const n = addTaps(String(rd.result)); toast(n ? `Added ${n} new ${n == 1 ? 'tap' : 'taps'} to Log.` : 'No new taps in that file.'); }; rd.readAsText(f); };
   $('rstfile').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => openRestore(String(rd.result)); rd.readAsText(f); };
@@ -729,9 +839,72 @@ const drawEnv = () => {
 /* income */
 const incIcon = '<span class="ico" style="--c:#34c759"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M16 7.5c-.8-1.3-2.3-2-4-2-2.2 0-4 1.2-4 3s1.8 2.6 4 3.2 4 1.4 4 3.3-1.8 3-4 3c-1.8 0-3.4-.8-4.2-2.2"/></svg></span>';
 const freqTxt = i => i.flip ? (() => { const m = flipMonth(ymOf(TODAY)); return `Own pot ${S0(potBal())} · ${m.net >= 0 ? '+' : '-'}${S0(Math.abs(m.net))} this month`; })() : i.f == 'irregular' ? (i.note || 'Irregular') : i.f == 'monthly' ? `Monthly on the ${ord(i.day)}` : `${i.f == 'weekly' ? 'Weekly' : 'Every 2 weeks'}, last paid ${dLbl(pd(i.last))}`;
+const xIcon = '<span class="ico" style="--c:#f5a623"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 8l7 4 7-4"/><circle cx="12" cy="15" r="2"/></svg></span>';
+const xWhere = x => [x.potAmt ? `${S(x.potAmt)} to ${(pots.find(p => p.id == x.pot) || {n:'savings'}).n}` : '', x.envAmt ? `${S(x.envAmt)} to ${E(x.env)?.n || 'spending'}` : ''].filter(Boolean).join(' · ');
+const xRow = x => `<button class="row" data-x="${x.id}">${xIcon}<span class="t">${esc(x.n)}<small>${dLbl(pd(x.d))} · ${xWhere(x)}</small></span><span class="v pos">+${S(x.a)}<span class="chev">›</span></span></button>`;
+const drawExtras = () => {
+  const now = extrasIn(CSs, CEs).sort((a,b) => b.d.localeCompare(a.d)), older = extras.length - now.length, tot = now.reduce((a,x) => a + x.a, 0);
+  $('xinc').innerHTML = `<div class="xhead"><div><b>One-off money</b><small>${now.length ? `+${S(tot)} this cycle` : 'Ang bao, side gigs, selling stuff'}</small></div><button class="pill" id="addx" type="button">+ Add</button></div>`
+    + (now.length ? `<div class="list">${now.map(xRow).join('')}</div>` : '<div class="xempty">Got some extra money? Add it here and choose how much to save and how much to spend.</div>')
+    + (older > 0 ? `<button class="lnk xall" id="xall" type="button">See all one-offs (${extras.length})</button>` : '');
+};
+$('xinc').addEventListener('click', e => { if (e.target.closest('#addx')) return openExtra(); if (e.target.closest('#xall')) return openExtrasAll(); const b = e.target.closest('[data-x]'); if (b) openExtra(extras.find(x => x.id == b.dataset.x)); });
+const openExtrasAll = () => {
+  const by = {}; [...extras].sort((a,b) => b.d.localeCompare(a.d)).forEach(x => (by[x.d.slice(0,7)] ||= []).push(x));
+  openSheet(`<div class="nav"><span></span><b>One-off money</b><button id="cx">Done</button></div>
+    <div class="subt" style="margin:6px 4px 14px">${S(extras.reduce((a,x) => a + x.a, 0))} in total since you started.</div>
+    ${Object.entries(by).map(([ym, xs]) => `<div class="sh" style="font-size:17px">${pd(ym + '-01').toLocaleDateString('en-SG', {month:'long', year:'numeric'})}<small>+${S(xs.reduce((a,x) => a + x.a, 0))}</small></div><div class="list" data-l>${xs.map(xRow).join('')}</div>`).join('')}`);
+  $('cx').onclick = closeSheet;
+  $('sheet').querySelectorAll('[data-l]').forEach(l => l.onclick = e => { const b = e.target.closest('[data-x]'); if (b) openExtra(extras.find(x => x.id == b.dataset.x)); });
+};
+const X_NAMES = ['Ang bao', 'Part-time', 'Sold something', 'Gift', 'Allowance', 'Bonus'];
+const openExtra = (x, pre) => {
+  const sweep = (pots.find(p => p.n == prefs.sweep) || pots[0] || {}).id;
+  const st = x ? {a: x.a, n: x.n, d: x.d, pct: x.a ? Math.round((x.potAmt || 0) / x.a * 100) : 25, pot: x.pot || 'inv', env: x.env || 'other'} : {a: pre?.a || '', n: '', d: TD, pct: 25, pot: pots.some(p => p.id == 'inv') ? 'inv' : sweep, env: 'other'};
+  const envOpts = env.filter(e => e.k != 'inv');
+  openSheet(`<div class="nav"><button id="cx">Cancel</button><b>${x ? 'Edit one-off' : 'One-off money'}</b><button id="xsave">${x ? 'Done' : 'Add'}</button></div>
+    <div class="amtin pos"><span>+S$</span><input id="xa" inputmode="decimal" placeholder="0.00" aria-label="Amount" value="${st.a ? (+st.a).toFixed(2) : ''}"></div>
+    <div class="chips" id="xchips">${X_NAMES.map(n => `<button type="button" data-n="${n}" aria-pressed="${n == st.n}">${n}</button>`).join('')}</div>
+    <div class="list">
+      <div class="fld"><label for="xn">What</label><input id="xn" value="${esc(st.n)}" placeholder="Ang bao from Grandma"></div>
+      <div class="fld"><label for="xd">Date</label><input id="xd" type="date" value="${st.d}"></div>
+    </div>
+    <div class="sh" style="font-size:17px;margin-top:24px">How much to save<small id="xpctv">${st.pct}%</small></div>
+    <div class="splitcard">
+      <div class="splitwrap"><div class="splitbar"><i id="xsb" style="width:${st.pct}%"></i></div><b class="knob" id="xkn" style="left:${st.pct}%"></b><input type="range" id="xpct" min="0" max="100" step="5" value="${st.pct}" aria-label="Percent to save"></div>
+      <div class="splitlbl"><span><b id="xsv"></b>save</span><span><b id="xev"></b>spend</span></div>
+    </div>
+    <div class="list" style="margin-top:14px">
+      <div class="fld" id="xpotrow"><label for="xpot">Save into</label><select id="xpot">${pots.map(p => `<option value="${p.id}" ${p.id == st.pot ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></div>
+      <div class="fld" id="xenvrow"><label for="xenv">Spend from</label><select id="xenv">${envOpts.map(e => `<option value="${e.k}" ${e.k == st.env ? 'selected' : ''}>${e.n}</option>`).join('')}</select></div>
+    </div>
+    <div class="foot">The spend part is added to that envelope for this pay cycle only. The save part goes into the pot straight away.</div>
+    ${x ? '<div class="list" style="margin-top:22px"><button type="button" class="row noic" id="xdel"><span class="t" style="color:#ff3b30">Delete</span><span></span></button></div>' : ''}
+    <div class="err" id="xerr"></div>`);
+  const amt = () => Math.round((parseFloat($('xa').value) || 0) * 100) / 100;
+  const parts = () => { const a = amt(), p = Math.round(a * +$('xpct').value) / 100; return [p, Math.round((a - p) * 100) / 100]; };
+  const upd = () => { const [sv, sp] = parts(), pc = +$('xpct').value; $('xpctv').textContent = pc + '%'; $('xsb').style.width = pc + '%'; $('xkn').style.left = pc + '%'; $('xsv').textContent = S(sv); $('xev').textContent = S(sp); $('xpotrow').hidden = pc == 0; $('xenvrow').hidden = pc == 100; $('xsave').disabled = !(amt() > 0 && $('xn').value.trim()); };
+  ['xa','xn','xpct'].forEach(id => $(id).addEventListener('input', upd)); upd();
+  $('xchips').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('xn').value = b.dataset.n; [...$('xchips').children].forEach(c => c.setAttribute('aria-pressed', c == b)); upd(); };
+  $('cx').onclick = closeSheet;
+  const undo = o => { const p = pots.find(q => q.id == o.pot); if (p && o.potAmt) potMove(p, -o.potAmt); };
+  const done = msg => { closeSheet(); redrawAll(); drawPots(); toast(msg); };
+  if (x) $('xdel').onclick = () => { if (!$('xdel').dataset.sure) { $('xdel').dataset.sure = 1; $('xdel').querySelector('.t').textContent = 'Tap again to delete'; return; } undo(x); extras.splice(extras.indexOf(x), 1); done('One-off deleted.'); };
+  $('xsave').onclick = () => {
+    const a = amt(), n = $('xn').value.trim(); if (!(a > 0) || !n) { $('xerr').textContent = 'Add an amount and what it was.'; return; }
+    const [sv, sp] = parts(), o = x || {id: String(Date.now())};
+    if (x) undo(x);
+    Object.assign(o, {n, a, d: $('xd').value || TD, pot: sv ? $('xpot').value : null, potAmt: sv, env: sp ? $('xenv').value : null, envAmt: sp});
+    const p = pots.find(q => q.id == o.pot); if (p && sv) potMove(p, sv);
+    if (!x) extras.push(o);
+    done(x ? 'Updated.' : `+${S(a)} added.${sv ? ` ${S(sv)} saved to ${p.n}.` : ''}${sp ? ` ${S(sp)} more to spend in ${E(o.env).n}.` : ''}`);
+  };
+  setTimeout(() => { if (!x && !st.a) $('xa').focus(); }, 380);
+};
 const drawIncome = () => {
+  drawExtras();
   $('incsum').textContent = `${S0(INCOME)} this cycle`;
-  $('inc').innerHTML = incomes.map(i => `<button class="row" data-id="${i.id}">${incIcon}<span class="t">${esc(i.n)}${i.main ? ' <span style="font-size:12px;color:#34c759;font-weight:600">· sets the cycle</span>' : ''}<small>${freqTxt(i)}</small></span><span class="v">${i.f == 'irregular' ? 'Varies' : S(i.a)}<span class="chev">›</span></span></button>`).join('') + '<button class="row noic" data-id="new"><span class="t tint">Add income</span><span></span></button>';
+  $('inc').innerHTML = incomes.map(i => `<button class="row" data-id="${i.id}">${incIcon}<span class="t">${esc(i.n)}<small>${freqTxt(i)}${i.main ? ' · <span style="color:#1f9d55;font-weight:600">sets the cycle</span>' : ''}</small></span><span class="v">${i.f == 'irregular' ? 'Varies' : S(i.a)}<span class="chev">›</span></span></button>`).join('') + '<button class="row noic" data-id="new"><span class="t tint">Add regular income</span><span></span></button>';
 };
 $('inc').addEventListener('click', e => { const b = e.target.closest('button'); if (b && incomes.find(i => i.id == b.dataset.id)?.flip) { openFlips(); return; } if (b) openIncome(b.dataset.id == 'new' ? null : incomes.find(i => i.id == b.dataset.id)); });
 const redrawAll = () => { cycle(); syncSpent(); drawFmt(); drawPlans(); drawEnv(); drawLog(); drawCycle(); drawAfford(); };
@@ -743,7 +916,7 @@ const openIncome = inc => {
       <div class="fld"><label for="ia">Amount</label><input id="ia" inputmode="decimal" value="${i.a || ''}" placeholder="S$0"></div>
     </div>
     <div class="list" style="margin-top:22px">
-      <div class="fld"><label for="if">Paid</label><select id="if">${[['monthly','Monthly'],['fortnightly','Every 2 weeks'],['weekly','Weekly'],['irregular','Irregular']].map(([v,l]) => `<option value="${v}" ${v == i.f ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="fld"><label for="if">Paid</label><select id="if">${[['monthly','Monthly'],['fortnightly','Every 2 weeks'],['weekly','Weekly'],['irregular','Irregular (track only)']].map(([v,l]) => `<option value="${v}" ${v == i.f ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="fld" id="idayrow"><label for="iday">Pay day</label><select id="iday">${Array.from({length:31}, (_,n) => `<option value="${n+1}" ${n+1 == i.day ? 'selected' : ''}>${ord(n+1)} of the month</option>`).join('')}</select></div>
       <div class="fld" id="ilastrow"><label for="ilast">Last paid</label><input id="ilast" type="date" value="${i.last || TD}"></div>
       <div class="fld"><label for="imain">Sets my cycle</label><select id="imain"><option value="1" ${i.main ? 'selected' : ''}>Yes</option><option value="0" ${i.main ? '' : 'selected'}>No</option></select></div>
@@ -955,7 +1128,7 @@ const openLog = (p, ex, preD) => {
   const places = [...new Set(log.map(r => r.w))].sort();
   openSheet(`<div class="nav"><button id="cx">Cancel</button><b>${ex ? 'Edit entry' : p ? 'Review payment' : 'New spend'}</b><button id="lsave">Save</button></div>
     <div class="amtin"><span>S$</span><input id="la" inputmode="decimal" placeholder="0.00" aria-label="Amount" value="${ex ? Math.abs(ex.a).toFixed(2) : p ? p.a.toFixed(2) : ''}"></div>
-    <div class="seg" id="ltype" style="margin:-4px 0 18px"><button type="button" data-r="0" aria-pressed="${!draft.refund}">Spend</button><button type="button" data-r="1" aria-pressed="${draft.refund}">Refund</button></div>
+    <div class="seg" id="ltype" style="margin:-4px 0 18px"><button type="button" data-r="0" aria-pressed="${!draft.refund}">Spend</button><button type="button" data-r="1" aria-pressed="${draft.refund}">Refund</button>${ex || p ? '' : '<button type="button" data-r="x" aria-pressed="false">Income</button>'}</div>
     <div class="list">
       <div class="fld"><label for="lt">Title</label><input id="lt" placeholder="What was it?" value="${ex ? esc(ex.t) : ''}"></div>
       <div class="fld"><label for="lw">Where</label><input id="lw" list="placelist" placeholder="Shop or restaurant" value="${ex ? esc(ex.w) : p ? esc(p.m) : ''}"></div>
@@ -980,7 +1153,7 @@ const openLog = (p, ex, preD) => {
     $('spm').onclick = () => { draft.n = Math.max(2, draft.n - 1); spUpd(); }; $('spp').onclick = () => { draft.n = Math.min(12, draft.n + 1); spUpd(); };
     $('lpay').onchange = spUpd; $('la').addEventListener('input', spUpd);
   }
-  $('ltype').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; draft.refund = b.dataset.r == '1'; [...$('ltype').children].forEach(x => x.setAttribute('aria-pressed', x == b)); };
+  $('ltype').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.r == 'x') { openExtra(null, {a: parseFloat($('la').value) || ''}); return; } draft.refund = b.dataset.r == '1'; [...$('ltype').children].forEach(x => x.setAttribute('aria-pressed', x == b)); };
   const after = () => { logMode = 'entries'; drawLog(); drawEnv(); drawCycle(); drawAfford(); drawFmt(); };
   if (ex) $('ldel').onclick = () => {
     if ($('ldel').dataset.sure) { log.splice(log.indexOf(ex), 1); syncSpent(); closeSheet(); after(); return; }
@@ -1261,7 +1434,7 @@ const processPayday = () => {
   if (lastCS >= CSs) return;
   const from = lastCS, to = ds(addD(CS, -1)), rows = log.filter(r => r.d >= from && r.d <= to);
   const spent = k => rows.filter(r => r.k == k).reduce((a,r) => a + r.a, 0);
-  const pool = env.filter(e => !['inv','gifts'].includes(e.k)), budget = pool.reduce((a,e) => a + e.mb, 0), used = pool.reduce((a,e) => a + spent(e.k), 0);
+  const pool = env.filter(e => !['inv','gifts'].includes(e.k)), budget = pool.reduce((a,e) => a + e.mb + extraEnv(e.k, from, to), 0), used = pool.reduce((a,e) => a + spent(e.k), 0);
   const leftover = Math.max(0, Math.round((budget - used) * 100) / 100);
   giftsSaved = Math.max(0, Math.round((giftsSaved + E('gifts').mb - spent('gifts')) * 100) / 100);
   const ip = pots.find(p => p.id == 'inv'); if (ip && E('inv').mb) potMove(ip, E('inv').mb);
@@ -1273,16 +1446,17 @@ const processPayday = () => {
 const drawCycle = () => {
   const total = Math.round((CE - CS) / DAY) + 1, day = Math.round((TODAY - CS) / DAY) + 1;
   const spent = log.filter(inCycle).reduce((a,r) => a + r.a, 0), inv = E('inv').b, RS = reserved();
-  const leftNow = INCOME - inv - spent;
+  const xs = extrasIn(CSs, CEs), xSaved = xs.reduce((a,x) => a + (x.potAmt || 0), 0), leftNow = INCOME - inv - xSaved - spent;
   $('cycsub').textContent = `${dLbl(CS)} to ${dLbl(CE)}`;
   $('cycleft').textContent = S(leftNow);
-  const used = INCOME ? (inv + spent) / INCOME : 0;
+  const used = INCOME ? (inv + xSaved + spent) / INCOME : 0;
   $('cyctrack').innerHTML = `<i style="width:${Math.min(100, used * 100)}%"></i><b style="left:${day / total * 100}%"></b>`;
   $('cycnote').textContent = `Day ${day} of ${total}: ${Math.round(used * 100)}% of this pay used (incl. investing). Black line marks today.`;
   const budgetsLeft = spendCats.reduce((a,e) => a + Math.max(0, left(e)), 0);
   $('cyclist').innerHTML = [
-    ['Received', `${mainInc().n}, ${dLbl(CS)}`, S(INCOME), ''],
+    ['Received', `${mainInc().n}, ${dLbl(CS)}${xs.length ? ` + ${xs.length} one-off${xs.length > 1 ? 's' : ''}` : ''}`, S(INCOME), ''],
     ['Moved to Investing', 'Pay yourself first', '−' + S(inv), ''],
+    ...(xSaved ? [['Saved from one-offs', 'Straight into your pots', '−' + S(xSaved), '']] : []),
     ['Spent so far', `${log.filter(inCycle).length} entries since pay day`, '−' + S(spent), ''],
     ['Set aside for plans', `${upcoming().length} plan${upcoming().length == 1 ? '' : 's'} before next pay`, S(RS), 'sec'],
     ['Left to spend in envelopes', 'Including plan money', S(budgetsLeft), 'sec']
@@ -1471,12 +1645,24 @@ const lockUI = (m) => {
   const L = lockMode;
   $('dialbox').hidden = L != 'dial'; $('pwf').hidden = !(L == 'pw' || L == 'rc');
   $('pwin').type = L == 'rc' ? 'text' : 'password'; $('pwin').placeholder = L == 'rc' ? 'Recovery code' : 'Password'; $('pwin').autocomplete = L == 'rc' ? 'off' : 'current-password'; $('pwin').value = '';
-  $('faceid').hidden = !Vault.has('fid'); $('usepw').hidden = L == 'pw'; $('usedial').hidden = !(Vault.has('dial') && L != 'dial');
+  $('faceid').hidden = !Vault.has('fid'); $('faceid').classList.toggle('big', L == 'faceid'); $('lock').classList.toggle('fmode', L == 'faceid'); $('usepw').hidden = L == 'pw'; $('usedial').hidden = !(Vault.has('dial') && L != 'dial');
   $('userc').hidden = L == 'rc';
   $('lkp').textContent = L == 'dial' ? 'Turn the dial to each number, then tap the centre' : L == 'rc' ? 'Type the recovery code you saved' : L == 'faceid' ? 'Tap Face ID to unlock' : 'Unlock to see your money';
   $('lkerr').textContent = ''; digits = []; [...$('code').children].forEach(x => x.classList.remove('f'));
 };
-const showLock = () => { $('lock').classList.remove('off'); closeSheet(); lockUI(); };
+let bioBusy = false, faceFails = 0, autoFaceT;
+const faceUnlock = async auto => {
+  if (bioBusy || Vault.unlocked()) return; bioBusy = true; $('lkerr').textContent = '';
+  try { const data = await Vault.unlockFaceID(); faceFails = 0; afterUnlock(data); }
+  catch (e) {
+    const cancelled = /NotAllowed|abort|cancel/i.test(e.name + e.message);
+    if (auto && cancelled) return;
+    faceFails++;
+    $('lkerr').textContent = cancelled ? (faceFails >= 2 ? 'Face ID didn\'t work. Use your password for now.' : 'Face ID was cancelled. Tap to try again.') : (e.message || 'Face ID failed. Use your password.');
+    if (faceFails >= 2 && lockMode == 'faceid') { lockUI('pw'); $('lkerr').textContent = 'Face ID didn\'t work. Use your password for now.'; }
+  } finally { setTimeout(() => bioBusy = false, 600); }
+};
+const showLock = () => { $('lock').classList.remove('off'); closeSheet(); lockUI(); faceFails = 0; clearTimeout(autoFaceT); if (lockMode == 'faceid' && !document.hidden) autoFaceT = setTimeout(() => faceUnlock(true), 450); };
 const lockNow = async () => { await saveNow(); Vault.forget(); showLock(); };
 const afterUnlock = data => {
   restoreState(data); lastSaved = JSON.stringify(snapshot()); fails = 0;
@@ -1488,7 +1674,7 @@ const tryUnlock = async (kind, secret) => {
   catch (e) { fails++; $('lkerr').textContent = kind == 'rc' ? "That recovery code didn't work." : kind == 'dial' ? 'Wrong combination. Try again.' : `Wrong password.${fails >= 3 ? ' Forgot it? Use your recovery code.' : ''}`; digits = []; [...$('code').children].forEach(x => x.classList.remove('f')); }
 };
 $('pwf').addEventListener('submit', e => { e.preventDefault(); const v = $('pwin').value; if (!v) return; tryUnlock(lockMode == 'rc' ? 'rc' : 'pw', v); });
-$('faceid').addEventListener('click', async () => { $('lkerr').textContent = ''; try { const data = await Vault.unlockFaceID(); afterUnlock(data); } catch (e) { $('lkerr').textContent = e.message && !/abort|cancel|not allowed/i.test(e.message) ? e.message : 'Face ID was cancelled. Try again or use your password.'; } });
+$('faceid').addEventListener('click', () => faceUnlock(false));
 $('usepw').addEventListener('click', () => lockUI('pw'));
 $('usedial').addEventListener('click', () => lockUI('dial'));
 $('userc').addEventListener('click', () => lockUI('rc'));
@@ -1510,7 +1696,7 @@ const RCA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const genCode = () => { const b = rnd(24); let o = ''; for (let i = 0; i < 24; i++) { o += RCA[b[i] % RCA.length]; if (i % 4 == 3 && i < 23) o += '-'; } return o; };
 const normRC = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const Vault = (() => {
-  let rec = null, dk = null, raw = null;
+  let rec = null, dk = null, raw = null, fidPending = null;
   const kdf = async (secret, salt) => { const base = await crypto.subtle.importKey('raw', TE.encode(secret), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:310000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']); };
   const seal = async (key, bytes) => { const iv = rnd(12); const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, bytes)); return {iv: b64(iv), ct: b64(ct)}; };
   const open = async (key, box) => new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv: ub64(box.iv)}, key, ub64(box.ct)));
@@ -1531,23 +1717,33 @@ const Vault = (() => {
     rcode: '',
     async create(pw) { await useRaw(rnd(32)); this.rcode = genCode(); rec = {v:1, method:'pw', created: Date.now(), wraps: {pw: await wrap(pw), rc: await wrap(normRC(this.rcode))}, data: null}; persist(); },
     async unlockWith(kind, s) { const w = rec.wraps[kind]; if (!w) throw new Error('none'); const key = await kdf(secretFor(kind, s), ub64(w.salt)); await useRaw(await open(key, w)); return readData(); },
-    async save(json) { if (!dk) return false; rec.data = await seal(dk, TE.encode(json)); rec.savedAt = Date.now(); return persist(); },
+    async save(json) { if (!dk || !rec) return false; rec.data = await seal(dk, TE.encode(json)); rec.savedAt = Date.now(); return persist(); },
     async changePw(pw) { rec.wraps.pw = await wrap(pw); persist(); },
     async setDial(code) { rec.wraps.dial = await wrap('dial:' + code); rec.method = 'dial'; persist(); },
+    // Step 1 (one tap): make the passkey. Returns true when finished, false when iOS needs a second tap (step 2).
     async addFaceID() {
       if (!window.PublicKeyCredential || !navigator.credentials?.create) throw new Error('Face ID for web apps is not available here. Your password still works.');
+      if (!rec.uid) rec.uid = b64(rnd(16));
       const salt = rnd(32);
-      const cred = await navigator.credentials.create({publicKey: {rp: {name: 'Angpao'}, user: {id: rnd(16), name: 'Angpao', displayName: 'Angpao'}, challenge: rnd(32), pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}], authenticatorSelection: {authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required'}, extensions: {prf: {eval: {first: salt}}}}});
+      const cred = await navigator.credentials.create({publicKey: {rp: {name: 'Angpao'}, user: {id: ub64(rec.uid), name: 'Angpao', displayName: 'Angpao on this iPhone'}, challenge: rnd(32), pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}], authenticatorSelection: {authenticatorAttachment: 'platform', residentKey: 'required', userVerification: 'required'}, timeout: 60000, extensions: {prf: {eval: {first: salt}}}}});
       const ext = cred.getClientExtensionResults?.() || {};
       if (ext.prf && ext.prf.enabled === false) throw new Error("This iPhone can't use Face ID for web apps (it needs iOS 18). Your password still works.");
-      let out = ext.prf?.results?.first;
-      if (!out) { const a = await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type:'public-key', id: cred.rawId}], userVerification: 'required', extensions: {prf: {eval: {first: salt}}}}}); out = a.getClientExtensionResults?.().prf?.results?.first; }
-      if (!out) throw new Error("This iPhone can't use Face ID for web apps (it needs iOS 18). Your password still works.");
-      rec.wraps.fid = {cred: b64(new Uint8Array(cred.rawId)), salt: b64(salt), ...(await seal(await prfKey(out), raw))}; rec.method = 'faceid'; persist();
+      const out = ext.prf?.results?.first;
+      if (out) { rec.wraps.fid = {cred: b64(new Uint8Array(cred.rawId)), salt: b64(salt), ...(await seal(await prfKey(out), raw))}; rec.method = 'faceid'; persist(); return true; }
+      fidPending = {id: new Uint8Array(cred.rawId), salt}; return false;
     },
+    // Step 2 (a fresh tap): read the Face ID key from the passkey just made.
+    async finishFaceID() {
+      if (!fidPending) throw new Error('Start again from Settings.');
+      const a = await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type:'public-key', id: fidPending.id}], userVerification: 'required', timeout: 60000, extensions: {prf: {eval: {first: fidPending.salt}}}}});
+      const out = a.getClientExtensionResults?.().prf?.results?.first;
+      if (!out) throw new Error("This iPhone can't use Face ID for web apps (it needs iOS 18). Your password still works.");
+      rec.wraps.fid = {cred: b64(fidPending.id), salt: b64(fidPending.salt), ...(await seal(await prfKey(out), raw))}; rec.method = 'faceid'; fidPending = null; persist();
+    },
+    removeFaceID() { delete rec.wraps.fid; if (rec.method == 'faceid') rec.method = 'pw'; persist(); },
     async unlockFaceID() {
       const w = rec.wraps.fid; if (!w) throw new Error('Face ID is not set up.');
-      const a = await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type:'public-key', id: ub64(w.cred)}], userVerification: 'required', extensions: {prf: {eval: {first: ub64(w.salt)}}}}});
+      const a = await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type:'public-key', id: ub64(w.cred), transports: ['internal', 'hybrid']}], userVerification: 'required', timeout: 60000, extensions: {prf: {eval: {first: ub64(w.salt)}}}}});
       const out = a.getClientExtensionResults?.().prf?.results?.first; if (!out) throw new Error("Face ID didn't return a key. Use your password.");
       await useRaw(await open(await prfKey(out), w)); return readData();
     },
@@ -1565,11 +1761,11 @@ const Vault = (() => {
 })();
 
 /* state: what gets encrypted and saved */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 let seenTaps = [];
 const snapshot = () => ({v:1, acct, picked, fmt, theme, strict, prefs, perfMode, rcode,
   env: env.map(e => ({k: e.k, mb: e.mb, days: e.days, pace: e.pace, mpd: e.mpd || 0})),
-  incomes, log, plans, pend, ious, flips, flipStart, pots, camp: [...camp], zeroDays: [...zeroDays], moved, moves, lastCS, giftsSaved, payNote,
+  incomes, extras, log, plans, pend, ious, flips, flipStart, pots, camp: [...camp], zeroDays: [...zeroDays], moved, moves, lastCS, giftsSaved, payNote,
   lastBk: lastBk ? ds(lastBk) : null, asksLog, seenTaps});
 const fill = (arr, src) => { if (Array.isArray(src)) arr.splice(0, arr.length, ...src); };
 const restoreState = d => {
@@ -1577,7 +1773,7 @@ const restoreState = d => {
   Object.assign(acct, d.acct || {}); picked = !!d.picked; fmt = d.fmt || fmt; theme = d.theme || 'system'; strict = d.strict || 'normal'; perfMode = d.perfMode || 'week'; rcode = d.rcode || rcode;
   Object.assign(prefs, d.prefs || {});
   (d.env || []).forEach(x => { const e = E(x.k); if (e) Object.assign(e, {mb: +x.mb || 0, days: x.days || e.days, pace: x.pace || e.pace, mpd: x.mpd || e.mpd}); });
-  fill(incomes, d.incomes); fill(log, d.log); plans = d.plans || []; pend = d.pend || []; fill(ious, d.ious); fill(flips, d.flips); flipStart = +d.flipStart || 0; fill(pots, d.pots);
+  fill(incomes, d.incomes); extras = Array.isArray(d.extras) ? d.extras : []; fill(log, d.log); plans = d.plans || []; pend = d.pend || []; fill(ious, d.ious); fill(flips, d.flips); flipStart = +d.flipStart || 0; fill(pots, d.pots);
   camp.clear(); (d.camp || []).forEach(x => camp.add(x)); zeroDays.clear(); (d.zeroDays || []).forEach(x => zeroDays.add(x));
   moved = d.moved || {}; moves = d.moves || []; lastCS = d.lastCS || null; giftsSaved = +d.giftsSaved || 0; payNote = d.payNote || null;
   lastBk = d.lastBk ? pd(d.lastBk) : null; fill(asksLog, d.asksLog); seenTaps = d.seenTaps || [];
@@ -1620,6 +1816,28 @@ const openChangePw = fromRc => {
   if ($('cx')) $('cx').onclick = closeSheet;
   $('cpgo').onclick = async () => { const a = $('cp1').value, b = $('cp2').value; if (a.length < 6) { $('cperr').textContent = 'Use at least 6 characters.'; return; } if (a != b) { $('cperr').textContent = "They don't match."; return; } await Vault.changePw(a); closeSheet(); toast('Password changed.'); };
 };
+const FACE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/></svg>';
+const openFaceSetup = () => {
+  const has = Vault.has('fid');
+  openSheet(`<div class="nav"><button id="cx">Cancel</button><b>Face ID</b><span></span></div>
+    <div class="facehero"><div class="faceic">${FACE_SVG}</div><h3>${has ? 'Face ID is set up' : 'Unlock with your face'}</h3><p id="fstep">${has ? 'You can set it up again if it stopped working, or turn it off.' : 'Tap the button and look at your iPhone. Your password and recovery code still work as backups.'}</p></div>
+    <button class="bigbtn" id="fgo" type="button">${has ? 'Set up again' : 'Turn on Face ID'}</button>
+    ${has ? '<button class="bigbtn ghost" id="foff" type="button">Turn off Face ID</button>' : ''}
+    <div class="err" id="ferr" style="text-align:center"></div>
+    <div class="foot" style="text-align:center">Needs iOS 18 or later, and works best when Angpao is opened from the Home Screen icon.</div>`);
+  $('cx').onclick = closeSheet;
+  if ($('foff')) $('foff').onclick = () => { Vault.removeFaceID(); closeSheet(); toast('Face ID is off. Unlock with your password.'); };
+  let step = 1;
+  $('fgo').onclick = async () => {
+    $('ferr').textContent = ''; $('fgo').disabled = true; bioBusy = true;
+    try {
+      if (step == 1) { const doneNow = await Vault.addFaceID(); if (!doneNow) { step = 2; $('fstep').textContent = 'Almost done. Tap once more so Face ID can unlock Angpao.'; $('fgo').textContent = 'Confirm with Face ID'; return; } }
+      else await Vault.finishFaceID();
+      closeSheet(); toast('Face ID is on. It will ask for your face next time Angpao locks.');
+    } catch (e) { $('ferr').textContent = /NotAllowed|abort|cancel/i.test(e.name + e.message) ? 'Face ID was cancelled. Tap the button to try again.' : (e.message || 'Face ID could not be turned on.'); }
+    finally { $('fgo').disabled = false; setTimeout(() => bioBusy = false, 800); }
+  };
+};
 const openSetDial = () => {
   openSheet(`<div class="nav"><button id="cx">Cancel</button><b>Safe dial</b><button id="sdgo">Save</button></div>
     <div class="subt" style="margin:8px 4px 14px">Pick 4 numbers from 0 to 39. On the lock screen, turn the dial to each one and tap the centre.</div>
@@ -1640,9 +1858,12 @@ const openRestore = text => {
 let hiddenAt = 0;
 const lockAfter = () => ({'Immediately': 0, 'After 1 minute': 60e3, 'After 5 minutes': 300e3})[prefs.auto] ?? 60e3;
 document.addEventListener('visibilitychange', () => {
+  if (bioBusy) return;
   if (document.hidden) { hiddenAt = Date.now(); saveNow(); if (prefs.hide && Vault.unlocked()) $('shield').classList.add('on'); return; }
   $('shield').classList.remove('on');
-  if (Vault.unlocked() && Date.now() - hiddenAt >= lockAfter() && hiddenAt) { lockNow(); return; }
+  const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+  if (Vault.unlocked() && away && away >= lockAfter()) { lockNow(); return; }
+  if (!Vault.unlocked() && lockMode == 'faceid' && !$('lock').classList.contains('off')) { clearTimeout(autoFaceT); autoFaceT = setTimeout(() => faceUnlock(true), 450); }
   const was = TD; setToday(); if (was != TD && Vault.unlocked()) boot2();
 });
 window.addEventListener('pagehide', () => { saveNow(); });
@@ -1650,7 +1871,7 @@ const boot2 = () => { cycle(); processPayday(); cycle(); syncSpent(); drawFmt();
 $('scr').addEventListener('scroll', () => { $('scr').scrollTop = 0; });
 drawDial();
 if (Vault.exists()) { try { Vault.load(); showLock(); } catch (e) { $('lkh').textContent = "Couldn't read your saved data"; $('lkp').textContent = 'Nothing was changed. Restore a backup from Settings after setting up again, or contact support.'; } }
-else { $('lock').classList.add('off'); syncSpent(); drawFmt(); drawPlans(); drawEnv(); drawLog(); drawPots(); drawCycle(); drawSubs(); drawAfford(); setTimeout(openWelcome, 300); }
+else { $('lock').classList.add('off'); applyTheme(); syncSpent(); drawFmt(); drawPlans(); drawEnv(); drawLog(); drawPots(); drawCycle(); drawSubs(); drawAfford(); setTimeout(openWelcome, 300); }
 if ('serviceWorker' in navigator && location.protocol == 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
