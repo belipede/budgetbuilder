@@ -17,4 +17,4 @@ Shortcuts > Automation > + > Transaction > pick your cards > Run Immediately. Ac
 Then in Angpao: Settings > Apple Pay taps > Paste (or pick the file). Each tap is only added once.
 
 ## Tests
-`npm install --no-save playwright && npx playwright install chromium && node tests/app.js`. They also run on every push and pull request.
+`npm install --no-save playwright && npx playwright install chromium && node tests/app.js && node tests/extras.js`. They also run on every push and pull request.
