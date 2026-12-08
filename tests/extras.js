@@ -26,6 +26,28 @@ const num = t => parseFloat(String(t).replace(/[^0-9.-]/g, ''));
     await p.click('#t-budget'); await p.click('#xinc [data-x]'); await p.waitForSelector('#xdel'); await p.click('#xdel'); await p.click('#xdel'); await p.waitForTimeout(1200);
     ok(num(await p.textContent('#leftv')) == left0, 'deleting a one-off undoes it');
 
+    // drag the slider to 50%, then split the spend part across two envelopes
+    await p.click('#addx'); await p.waitForSelector('#xa'); await p.fill('#xa', '100'); await p.fill('#xn', 'Part-time');
+    await p.locator('#xsw').scrollIntoViewIfNeeded(); await p.waitForTimeout(200); const bx = await p.locator('#xsw').boundingBox();
+    await p.mouse.move(bx.x + 4, bx.y + bx.height / 2); await p.mouse.down(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2, {steps: 8}); await p.mouse.up();
+    ok((await p.textContent('#xpctv')) == '50%', 'slider follows a drag');
+    await p.fill('#xenvs .arow[data-key="env:food"] input', '20'); await p.waitForTimeout(100);
+    ok((await p.textContent('#rest-env')).includes('30'), 'rest goes to the first category');
+    await p.fill('#xenvs .arow[data-key="env:food"] input', '80'); await p.waitForTimeout(100);
+    ok(await p.isDisabled('#xsave'), 'over-allocating blocks saving');
+    await p.fill('#xenvs .arow[data-key="env:food"] input', '20'); await p.click('#xsave'); await p.waitForTimeout(1300);
+    ok(num(await p.textContent('#leftv')) - left0 == 50, 'split one-off adds its spend part');
+    ok((await p.textContent('#xinc')).includes('in Food'), 'split shown on the one-off row');
+
+    // regular income can be deleted (but not the only cycle-setting one)
+    await p.click('#inc [data-id="new"]'); await p.waitForSelector('#in'); await p.fill('#in', 'Tuition'); await p.fill('#ia', '300'); await p.click('#isave'); await p.waitForTimeout(800);
+    ok((await p.textContent('#inc')).includes('Tuition'), 'regular income added');
+    await p.click('#inc .row:has-text("Tuition")'); await p.waitForSelector('#idel'); await p.click('#idel'); await p.click('#idel'); await p.waitForTimeout(800);
+    ok(!(await p.textContent('#inc')).includes('Tuition'), 'regular income deleted');
+    await p.click('#inc .row:has-text("Main income")'); await p.waitForSelector('#idel'); await p.click('#idel'); await p.waitForTimeout(300);
+    ok(/only income/.test(await p.textContent('#ierr')), 'only cycle income is protected');
+    await p.click('#cx'); await p.waitForTimeout(500);
+
     await p.click('#me'); await p.waitForTimeout(500); await p.click('#fidrow'); await p.waitForSelector('#fgo'); await p.click('#fgo'); await p.waitForTimeout(1500);
     if (await p.isVisible('#fgo').catch(() => false)) { await p.click('#fgo'); await p.waitForTimeout(1500); }
     await p.waitForTimeout(2000);
