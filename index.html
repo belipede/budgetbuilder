@@ -674,7 +674,7 @@ const drawFmt = () => {
   else if (fmt == 'pyf') h = `<div class="foot">${S(E('inv').b)} (${INCOME ? Math.round(E('inv').b / INCOME * 100) : 0}%) moves to Investing on pay day, before any envelope opens.</div>`;
   else if (fmt == 'env') { const empty = spendCats.filter(e => left(e) <= 0); h = `<div class="foot">${empty.length ? `${empty.map(e => e.n).join(', ')} ${empty.length == 1 ? 'is' : 'are'} empty. No more spending there until pay day.` : 'No envelope is empty yet. When one hits S$0, it locks until pay day.'}</div>`; }
   else if (fmt == '8020') { const sv = env.filter(e => e.t == 'save').reduce((a,e) => a + e.b, 0); h = `<div class="foot">You save ${Math.round(sv / (INCOME || 1) * 100)}% (target 20%). The rest is yours, so envelope limits become guides, not rules.</div>`; }
-  else if (fmt == 'mine') h = '<div class="foot">Your own split. Change amounts in Settings › Budget amounts, and spending days by tapping an envelope.</div>';
+  else if (fmt == 'mine') h = '<div class="foot">Your own split. Tap an envelope to change its amount or spending days.</div>';
   $('fmtbox').innerHTML = h;
 };
 $('fmt').addEventListener('click', () => openFmt(false));
@@ -999,7 +999,9 @@ const openEnv = e => {
   const days = [...e.days]; let mpd = e.mpd || 0, pace = e.pace;
   const order = [1,2,3,4,5,6,0];
   openSheet(`<div class="nav"><button id="cx">Cancel</button><b>${e.n}</b><button id="esave">Done</button></div>
-    <div class="list" style="margin-top:10px"><div class="row">${icon(e.k)}<span class="t">Budget<small>${S(e.mb)} a month${FACTOR != 1 ? `, ${S(e.b)} this cycle` : ''}</small></span><span class="v">${S(left(e))} left</span></div></div>
+    ${e.k == 'buf' ? `<div class="list" style="margin-top:10px"><div class="row">${icon(e.k)}<span class="t">Budget<small>${S(e.mb)} a month${FACTOR != 1 ? `, ${S(e.b)} this cycle` : ''}</small></span><span class="v">${S(left(e))} left</span></div></div>
+    <div class="foot">Buffer grows when you lower another envelope and shrinks when you raise one. Tap any envelope to change its amount.</div>` : `<div class="list" style="margin-top:10px"><div class="fld"><label for="eamt" style="white-space:nowrap">Per month</label><input id="eamt" inputmode="decimal" value="${e.mb}" aria-describedby="eamtnote"></div><div class="row noic"><span class="t">Left this cycle</span><span class="v num">${S(left(e))}</span></div><div class="row noic"><span class="t">Buffer after this<small>${S(E('buf').mb)} a month now</small></span><span class="v num" id="ebuf"></span></div></div>
+    <div class="foot" id="eamtnote">Lowering this adds the difference to Buffer. Raising it takes the difference from Buffer, so your total stays the same.</div><div class="err" id="eerr"></div>`}
     ${e.t == 'save' ? '<div class="foot">Savings envelopes are moved on pay day, so there are no spending days to set.</div>' : `
     <div class="sh" style="font-size:13px;font-weight:400;color:var(--sec);margin:22px 16px 6px">HOW YOU SPEND IT</div>
     <div class="seg" id="pace"><button type="button" data-p="daily" aria-pressed="${pace == 'daily'}">Spread over days</button><button type="button" data-p="pot" aria-pressed="${pace == 'pot'}">One pot</button></div>
@@ -1019,7 +1021,20 @@ const openEnv = e => {
   $('cx').onclick = closeSheet;
   if ($('wk')) $('wk').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const i = +b.dataset.i; days[i] = days[i] ? 0 : 1; if (!days.some(Boolean)) days[i] = 1; b.setAttribute('aria-pressed', !!days[i]); prev(); };
   if ($('mm')) { $('mm').onclick = () => { mpd = Math.max(1, mpd - 1); $('mv').textContent = mpd; }; $('mp').onclick = () => { mpd = Math.min(4, mpd + 1); $('mv').textContent = mpd; }; }
-  $('esave').onclick = () => { e.days = days; e.pace = pace; if (e.k == 'food') e.mpd = mpd; closeSheet(); drawEnv(); drawAfford(); };
+  const buf = E('buf'), maxUp = Math.max(0, Math.min(buf.mb, Math.floor(left(buf) / FACTOR * 100) / 100));
+  const amt = () => Math.round((parseFloat($('eamt').value) || 0) * 100) / 100;
+  const chk = () => {
+    if (!$('eamt')) return true;
+    const a = amt(), d = Math.round((a - e.mb) * 100) / 100, bad = a < 0 || d > maxUp;
+    $('ebuf').textContent = S(Math.round((buf.mb - d) * 100) / 100); $('ebuf').style.color = bad ? '#ff3b30' : d < 0 ? '#34c759' : '';
+    $('eerr').textContent = a < 0 ? 'Amount can\'t be negative.' : d > maxUp ? `Buffer only has ${S(maxUp)} to give, so ${e.n} can go up to ${S(e.mb + maxUp)}. Lower another envelope first to add to Buffer.` : '';
+    return !bad;
+  };
+  if ($('eamt')) { $('eamt').oninput = chk; chk(); }
+  $('esave').onclick = () => {
+    if (!chk()) return;
+    if ($('eamt')) { const a = amt(), d = Math.round((a - e.mb) * 100) / 100; if (d) { e.mb = a; buf.mb = Math.round((buf.mb - d) * 100) / 100; toast(d < 0 ? `${S(-d)} moved from ${e.n} to Buffer.` : `${S(d)} moved from Buffer to ${e.n}.`); } }
+    e.days = days; e.pace = pace; if (e.k == 'food') e.mpd = mpd; closeSheet(); redrawAll(); };
 };
 
 /* plans: calendar, list, add sheet */

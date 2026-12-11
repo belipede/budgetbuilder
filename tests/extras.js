@@ -39,6 +39,20 @@ const num = t => parseFloat(String(t).replace(/[^0-9.-]/g, ''));
     ok(num(await p.textContent('#leftv')) - left0 == 50, 'split one-off adds its spend part');
     ok((await p.textContent('#xinc')).includes('in Food'), 'split shown on the one-off row');
 
+    // tap an envelope to change its amount; the difference goes to or from Buffer
+    const bufV = async () => num(await p.textContent('#envs button[data-k="buf"] .v'));
+    const buf0 = await bufV();
+    await p.click('#envs button[data-k="shop"]'); await p.waitForSelector('#eamt');
+    const shop0 = num(await p.inputValue('#eamt'));
+    await p.fill('#eamt', String(shop0 - 30)); await p.click('#esave'); await p.waitForTimeout(800);
+    ok(await bufV() == buf0 + 30, 'lowering an envelope adds the difference to Buffer');
+    await p.click('#envs button[data-k="shop"]'); await p.waitForSelector('#eamt');
+    ok(num(await p.inputValue('#eamt')) == shop0 - 30, 'new envelope amount sticks');
+    await p.fill('#eamt', String(shop0 - 30 + buf0 + 31)); await p.waitForTimeout(100); await p.click('#esave'); await p.waitForTimeout(300);
+    ok(/Buffer only has/.test(await p.textContent('#eerr')), 'raising past Buffer is blocked');
+    await p.fill('#eamt', String(shop0 + 10)); await p.click('#esave'); await p.waitForTimeout(800);
+    ok(await bufV() == buf0 - 10, 'raising an envelope takes the difference from Buffer');
+
     // regular income can be deleted (but not the only cycle-setting one)
     await p.click('#inc [data-id="new"]'); await p.waitForSelector('#in'); await p.fill('#in', 'Tuition'); await p.fill('#ia', '300'); await p.click('#isave'); await p.waitForTimeout(800);
     ok((await p.textContent('#inc')).includes('Tuition'), 'regular income added');
