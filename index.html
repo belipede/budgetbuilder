@@ -55,6 +55,7 @@ body{background:#f2f2f7;color:#000;font:16px/1.5 -apple-system,BlinkMacSystemFon
 .prev td:last-child,.prev th:last-child{text-align:right}
 .sw2{width:51px;height:31px;border-radius:16px;background:#78788029;border:0;position:relative;cursor:pointer;transition:background .2s;flex:none}
 .sw2:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;transition:transform .2s}
+.cltag{background:#34c75926;color:#248a3d;border-radius:5px;padding:0 5px;font-size:11px;font-weight:600}.settle.nocl{background:transparent;color:var(--sec)}
 .sw2[aria-checked=true]{background:#34c759}.sw2[aria-checked=true]:after{transform:translateX(20px)}
 .scr.dark{background:#000;color:#fff;--sec:#ebebf599;--ter:#ebebf54d;--sep:#54545899;--fill:#7676803d;--tint:#ff453a}
 .scr.dark .list,.scr.dark .row,.scr.dark .hero,.scr.dark .fld,.scr.dark .cal,.scr.dark .days,.scr.dark .verdict,.scr.dark .sug,.scr.dark .wk,.scr.dark .stage,.scr.dark .perf,.scr.dark .stat3 div,.scr.dark .drop,.scr.dark .prev,.scr.dark .bubble{background:#1c1c1e;color:#fff}
@@ -593,9 +594,23 @@ const camp = new Set(), zeroDays = new Set();
 const ious = [];
 let flipStart = 0;
 const flips = [];
+const stock = []; // every card bought or pulled for flipping: {id, c, cost, d, src:'buy'|'break', brk?, sold?: {d, a, fee, pl}}
+const sid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const r2 = x => Math.round(x * 100) / 100;
 const potBal = () => flipStart + flips.reduce((a,f) => a + (f.ty == 'sell' ? f.a : -f.a), 0);
+const profitOf = c => c.sold ? r2(c.sold.a - (c.sold.fee || 0) - c.cost) : 0;
+const flipProfit = ym => stock.filter(c => c.sold && (!ym || c.sold.d.startsWith(ym))).reduce((a,c) => a + profitOf(c), 0);
+const unsold = () => stock.filter(c => !c.sold);
+/* split a break's price across its hits: by value guess when every hit has one, else evenly. Cents are balanced on the first hit so the costs add up exactly */
+const splitBreak = (price, hits) => {
+  const allV = hits.length && hits.every(h => h.v > 0), tv = hits.reduce((a,h) => a + (h.v || 0), 0);
+  const cs = hits.map(h => r2(allV ? price * h.v / tv : price / hits.length));
+  if (cs.length) cs[0] = r2(cs[0] + price - cs.reduce((a,x) => a + x, 0));
+  return {cs, byValue: allV};
+};
+const parseHits = txt => String(txt).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)\s*@\s*\$?([\d.]+)\s*$/); return m ? {c: m[1].trim() || 'Card', v: parseFloat(m[2]) || 0} : {c: l, v: 0}; });
 const ymOf = d => ds(d).slice(0, 7);
-const flipMonth = ym => { const fs = flips.filter(f => f.d.startsWith(ym)), b = fs.filter(f => f.ty == 'buy').reduce((a,f) => a + f.a, 0), sl = fs.filter(f => f.ty == 'sell').reduce((a,f) => a + f.a, 0); return {b, sl, net: sl - b, n: fs.length}; };
+const flipMonth = ym => { const fs = flips.filter(f => f.d.startsWith(ym)), b = fs.filter(f => f.ty != 'sell').reduce((a,f) => a + f.a, 0), sl = fs.filter(f => f.ty == 'sell').reduce((a,f) => a + f.a, 0); return {b, sl, net: sl - b, n: fs.length}; };
 const cycle = () => {
   const m = mainInc();
   if (m.f == 'monthly') {
@@ -1111,7 +1126,7 @@ const MONTHS = () => [...new Set(log.map(r => r.d.slice(0,7)).concat(curYM()))].
 const monthNav = ym => { const ms = MONTHS(), i = ms.indexOf(ym); return `<div class="monthnav"><button id="mprev" aria-label="Previous month" ${i <= 0 ? 'disabled' : ''}>‹</button><b>${ymLabel(ym)}</b><button id="mnext" aria-label="Next month" ${i >= ms.length - 1 ? 'disabled' : ''}>›</button></div>`; };
 const dayLbl = s => s == TD ? 'Today' : s == ds(addD(TODAY, -1)) ? 'Yesterday' : pd(s).toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short'});
 const t12 = tm => { const [h,m] = tm.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`; };
-const entryRow = r => `<button type="button" class="row erow${r === fresh ? ' fresh' : ''}" data-i="${log.indexOf(r)}">${icon(r.k)}<span class="t">${esc(r.t)}<small>${esc(r.w || E(r.k).n)} · ${t12(r.tm)}${r.rec ? ' · repeats ' + r.rec : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></span><span class="v ink num">${r.a < 0 ? `<span style="color:#34c759">+${S(-r.a)}</span><small>refund</small>` : S(r.a)}</span></button>`;
+const entryRow = r => `<button type="button" class="row erow${r === fresh ? ' fresh' : ''}" data-i="${log.indexOf(r)}">${icon(r.k)}<span class="t">${esc(r.t)}<small>${esc(r.w || E(r.k).n)} · ${t12(r.tm)}${r.rec ? ' · repeats ' + r.rec : ''}${r.cl ? ` · <span style="color:${r.cl.no ? 'var(--sec)' : '#34c759'}">claim ${S(r.cl.a)} ${r.cl.no ? 'not paid' : r.cl.paid ? 'paid back' : 'pending'}</span>` : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></span><span class="v ink num">${r.a < 0 ? `<span style="color:#34c759">+${S(-r.a)}</span><small>refund</small>` : S(r.a)}</span></button>`;
 const unlogged = () => { const o = []; for (let d = addD(TODAY, -13); d < TODAY; d = addD(d, 1)) { const x = ds(d); if (!log.some(r => r.d == x) && !camp.has(x) && !zeroDays.has(x)) o.push(x); } return o; };
 const drawSearch = (q, cf) => {
   const qq = q.toLowerCase().replace(/^s\$/, '');
@@ -1183,7 +1198,7 @@ $('logseg').addEventListener('click', e => { const b = e.target.closest('button'
 $('logbody').addEventListener('click', e => {
   if (e.target.id == 'mprev' || e.target.id == 'mnext') { const ms = MONTHS(), i = ms.indexOf(logYM) + (e.target.id == 'mprev' ? -1 : 1); if (ms[i]) logYM = ms[i]; drawLog(); return; }
   const b = e.target.closest('.prow'); if (b) { openLog(pend.find(x => x.id == b.dataset.id)); return; }
-  const st = e.target.closest('.settle'); if (st) { ious[st.dataset.iou].done = true; drawLog(); return; }
+  const st = e.target.closest('.settle'); if (st) { settleIOU(+st.dataset.iou, st.classList.contains('nocl')); drawLog(); return; }
   if (e.target.closest('#catchbtn')) { openCatch(); return; }
   if (e.target.closest('#ioubtn')) { openIOU(); return; }
   const er = e.target.closest('.erow'); if (er) openLog(null, log[er.dataset.i]);
@@ -1196,7 +1211,7 @@ const closeSheet = () => { modal = false; $('dim').classList.remove('on'); $('sh
 $('dim').addEventListener('click', () => { if (!modal) closeSheet(); });
 let draft = null;
 const openLog = (p, ex, preD) => {
-  draft = {pid: p?.id ?? null, k: ex?.k ?? p?.g ?? 'food', refund: ex ? ex.a < 0 : false, split: false, n: 2};
+  draft = {pid: p?.id ?? null, k: ex?.k ?? p?.g ?? 'food', refund: ex ? ex.a < 0 : false, split: false, claim: false, n: 2};
   const places = [...new Set(log.map(r => r.w))].sort();
   openSheet(`<div class="nav"><button id="cx">Cancel</button><b>${ex ? 'Edit entry' : p ? 'Review payment' : 'New spend'}</b><button id="lsave">Save</button></div>
     <div class="amtin"><span>S$</span><input id="la" inputmode="decimal" placeholder="0.00" aria-label="Amount" value="${ex ? Math.abs(ex.a).toFixed(2) : p ? p.a.toFixed(2) : ''}"></div>
@@ -1211,24 +1226,32 @@ const openLog = (p, ex, preD) => {
       <div class="fld"><label for="lr">Repeats</label><select id="lr"><option value="">Never</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
     </div>
     ${ex ? '' : `<div class="list" style="margin-top:22px"><div class="row noic"><span class="t">Split with friends<small>Logs only your share and tracks who owes what</small></span><button type="button" class="sw2" role="switch" id="lsp" aria-checked="false" aria-label="Split with friends"></button></div>
-      <div id="spbox" hidden><div class="fld"><label for="lsw">With</label><input id="lsw" placeholder="Names, e.g. Darren"></div><div class="fld"><label>People incl. you</label><span class="step"><button type="button" id="spm" aria-label="Fewer">−</button><b id="spn">2</b><button type="button" id="spp" aria-label="More">+</button></span></div><div class="fld"><label for="lpay">Who paid</label><select id="lpay"><option value="me">I paid the whole bill</option><option value="them">A friend paid</option></select></div><div class="row noic"><span class="t">Your share</span><span class="v num ink" id="spsh">-</span></div></div></div>`}
+      <div id="spbox" hidden><div class="fld"><label for="lsw">With</label><input id="lsw" placeholder="Names, e.g. Darren"></div><div class="fld"><label>People incl. you</label><span class="step"><button type="button" id="spm" aria-label="Fewer">−</button><b id="spn">2</b><button type="button" id="spp" aria-label="More">+</button></span></div><div class="fld"><label for="lpay">Who paid</label><select id="lpay"><option value="me">I paid the whole bill</option><option value="them">A friend paid</option></select></div><div class="row noic"><span class="t">Your share</span><span class="v num ink" id="spsh">-</span></div></div>
+      <div class="row noic"><span class="t">Claimable<small>Work, Ris or someone pays you back. Stays out of your envelopes</small></span><button type="button" class="sw2" role="switch" id="lcl" aria-checked="false" aria-label="Claimable"></button></div>
+      <div id="clbox" hidden><div class="fld"><label for="lcw">Claim from</label><input id="lcw" list="claimlist" placeholder="e.g. Work"></div><div class="fld"><label for="lca">Claiming</label><input id="lca" inputmode="decimal" placeholder="Full amount"></div><div class="row noic"><span class="t">You pay</span><span class="v num ink" id="clsh">-</span></div></div></div><datalist id="claimlist">${[...new Set(['Work','Ris', ...ious.filter(x => x.claim).map(x => x.who)])].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`}
+    ${ex?.cl ? `<div class="foot">${S(ex.cl.a)} claim from ${esc(ex.cl.who)} ${ex.cl.no ? 'was not paid, so it now counts as spending' : ex.cl.paid ? 'was paid back' : 'is pending in IOUs'}. The amount above is your part.</div>` : ''}
     <div class="sh" style="font-size:13px;font-weight:400;color:var(--sec);margin:22px 16px 6px">CATEGORY</div>
     <div class="list" id="lc">${spendCats.map(e => `<button type="button" class="row" data-k="${e.k}" aria-pressed="${e.k == draft.k}">${icon(e.k)}<span class="t">${e.n}<small>${S(left(e))} left</small></span><span class="check">${e.k == draft.k ? '✓' : ''}</span></button>`).join('')}${ex ? '' : `<button type="button" class="row" data-k="flip" aria-pressed="false"><span class="ico" style="--c:#48484a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G.cards}</svg></span><span class="t">Card flip<small>Flip pot, not your budget · Refund = sold</small></span><span class="check"></span></button>`}</div>
     <div class="list" style="margin-top:22px"><div class="fld full"><textarea id="ln" placeholder="Note (optional)" aria-label="Note">${ex ? esc(ex.note) : ''}</textarea></div></div>
     ${ex ? '<div class="list" style="margin-top:22px"><button type="button" class="row noic" id="ldel"><span class="t" style="color:#ff3b30">Delete entry</span><span></span></button></div>' : ''}
     <div class="err" id="lerr"></div>`);
   if (ex) $('lr').value = ex.rec || '';
+  const claimAmt = () => { const t = parseFloat($('la').value) || 0, c = parseFloat($('lca')?.value); return Math.round(Math.min(t, c > 0 ? c : t) * 100) / 100; };
   const share = () => { const t = parseFloat($('la').value) || 0; return Math.round(t / draft.n * 100) / 100; };
   const spUpd = () => { if (!$('spsh')) return; $('spn').textContent = draft.n; const t = parseFloat($('la').value) || 0; $('spsh').textContent = t ? `${S(share())}${$('lpay').value == 'me' ? ` · they owe ${S(Math.round((t - share()) * 100) / 100)}` : ' · you owe this'}` : '-'; };
   if ($('lsp')) {
     $('lsp').onclick = () => { draft.split = !draft.split; $('lsp').setAttribute('aria-checked', draft.split); $('spbox').hidden = !draft.split; spUpd(); };
     $('spm').onclick = () => { draft.n = Math.max(2, draft.n - 1); spUpd(); }; $('spp').onclick = () => { draft.n = Math.min(12, draft.n + 1); spUpd(); };
     $('lpay').onchange = spUpd; $('la').addEventListener('input', spUpd);
+    const clUpd = () => { const t = parseFloat($('la').value) || 0; $('clsh').textContent = t ? S(Math.max(0, Math.round((t - claimAmt()) * 100) / 100)) : '-'; };
+    $('lcl').onclick = () => { draft.claim = !draft.claim; $('lcl').setAttribute('aria-checked', draft.claim); $('clbox').hidden = !draft.claim; if (draft.claim && draft.split) $('lsp').click(); clUpd(); };
+    $('lsp').addEventListener('click', () => { if (draft.split && draft.claim) $('lcl').click(); });
+    $('la').addEventListener('input', clUpd); $('lca').addEventListener('input', clUpd);
   }
   $('ltype').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.r == 'x') { openExtra(null, {a: parseFloat($('la').value) || ''}); return; } draft.refund = b.dataset.r == '1'; [...$('ltype').children].forEach(x => x.setAttribute('aria-pressed', x == b)); };
   const after = () => { logMode = 'entries'; drawLog(); drawEnv(); drawCycle(); drawAfford(); drawFmt(); };
   if (ex) $('ldel').onclick = () => {
-    if ($('ldel').dataset.sure) { log.splice(log.indexOf(ex), 1); syncSpent(); closeSheet(); after(); return; }
+    if ($('ldel').dataset.sure) { if (ex.cl) { const j = ious.findIndex(x => x.claim == ex.cl.id && !x.done); if (j >= 0) ious.splice(j, 1); } log.splice(log.indexOf(ex), 1); syncSpent(); closeSheet(); after(); return; }
     $('ldel').dataset.sure = 1; $('ldel').querySelector('.t').textContent = 'Tap again to delete';
   };
   const valid = () => parseFloat($('la').value) > 0 && $('lt').value.trim();
@@ -1240,11 +1263,16 @@ const openLog = (p, ex, preD) => {
     if (!valid()) { $('lerr').textContent = 'Add an amount and a title.'; return; }
     const r = {t: $('lt').value.trim(), w: $('lw').value.trim(), k: draft.k, a: (draft.refund ? -1 : 1) * Math.round(parseFloat($('la').value) * 100) / 100, d: $('ld').value || TD, tm: $('lm').value || nowT(), rec: $('lr').value, note: $('ln').value.trim()};
     if (ex) { Object.assign(ex, r); fresh = ex; syncSpent(); closeSheet(); after(); return; }
-    if (draft.k == 'flip') { flips.push({d: r.d, c: r.t, ty: draft.refund ? 'sell' : 'buy', a: Math.abs(r.a), pl: r.w || 'Other'}); if (draft.pid != null) pend = pend.filter(x => x.id != draft.pid); closeSheet(); drawEnv(); drawLog(); return; }
+    if (draft.k == 'flip') { flips.push({d: r.d, c: r.t, ty: draft.refund ? 'sell' : 'buy', a: Math.abs(r.a), pl: r.w || 'Other'}); if (!draft.refund) stock.push({id: sid(), c: r.t, cost: Math.abs(r.a), d: r.d, src: 'buy'}); if (draft.pid != null) pend = pend.filter(x => x.id != draft.pid); closeSheet(); drawEnv(); drawLog(); return; }
     if (draft.split && !draft.refund) {
       const tot = r.a, sh = share(), who = $('lsw').value.trim(), paid = $('lpay').value;
       r.a = sh; r.note = (r.note ? r.note + ' · ' : '') + `Split ${draft.n} ways, bill ${S(tot)}`;
       ious.push(paid == 'me' ? {who: who || 'Friends', a: Math.round((tot - sh) * 100) / 100, t: r.t, d: r.d, dir: 'owed', done: false} : {who: who || 'Friend', a: sh, t: r.t, d: r.d, dir: 'owe', done: false});
+    }
+    if (draft.claim && !draft.refund && !draft.split) {
+      const c = claimAmt(), who = $('lcw').value.trim() || 'Work', id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      r.a = Math.round((r.a - c) * 100) / 100; r.cl = {id, a: c, who};
+      ious.push({who, a: c, t: r.t, d: r.d, dir: 'owed', done: false, claim: id});
     }
     log.push(r); fresh = r; syncSpent();
     if (draft.pid != null) pend = pend.filter(x => x.id != draft.pid);
@@ -1275,12 +1303,18 @@ const openMove = () => {
 };
 $('mvbtn').addEventListener('click', openMove);
 
-/* IOUs: who owes who */
+/* IOUs: who owes who. A claim IOU is linked to its log entry: paid back never counts as income, not claimed moves it into spending */
+const settleIOU = (i, no) => {
+  const x = ious[i]; if (!x) return;
+  const r = x.claim ? log.find(e => e.cl?.id == x.claim) : null;
+  if (no) { if (r) { r.a = Math.round((r.a + x.a) * 100) / 100; r.cl.no = true; } ious.splice(i, 1); syncSpent(); drawEnv(); drawCycle(); drawAfford(); }
+  else { x.done = true; if (r) r.cl.paid = true; }
+};
 const openIOU = () => {
   let dir = 'owed';
   const draw = () => {
     const op = ious.map((x,i) => ({...x, i})).filter(x => !x.done), done = ious.filter(x => x.done).length;
-    const grp = (d, l, c) => { const g = op.filter(x => x.dir == d); return g.length ? `<div class="sh" style="font-size:17px">${l} <small class="num" style="color:${c};font-weight:600">${S(g.reduce((a,x) => a + x.a, 0))}</small></div><div class="list">${g.map(x => `<div class="row noic"><span class="t">${esc(x.who)}<small>${esc(x.t)} · ${dLbl(pd(x.d))}</small></span><span class="v" style="display:flex;align-items:center"><span class="amt num">${S(x.a)}</span><button type="button" class="settle" data-iou="${x.i}">${d == 'owed' ? 'Paid back' : 'Paid'}</button></span></div>`).join('')}</div>` : ''; };
+    const grp = (d, l, c) => { const g = op.filter(x => x.dir == d); return g.length ? `<div class="sh" style="font-size:17px">${l} <small class="num" style="color:${c};font-weight:600">${S(g.reduce((a,x) => a + x.a, 0))}</small></div><div class="list">${g.map(x => `<div class="row noic"><span class="t">${esc(x.who)}<small>${x.claim ? '<b class="cltag">Claim</b> ' : ''}${esc(x.t)} · ${dLbl(pd(x.d))}</small></span><span class="v" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="amt num">${S(x.a)}</span>${x.claim ? `<button type="button" class="settle nocl" data-iou="${x.i}">Not claimed</button>` : ''}<button type="button" class="settle" data-iou="${x.i}">${d == 'owed' ? 'Paid back' : 'Paid'}</button></span></div>`).join('')}</div>` : ''; };
     $('ioul').innerHTML = (op.length ? grp('owed', 'Owed to you', '#34c759') + grp('owe', 'You owe', '#ff3b30') : '<div class="foot" style="margin-top:12px">All square. Nobody owes anybody.</div>') + (done ? `<div class="foot">${done} settled ${done == 1 ? 'IOU' : 'IOUs'} hidden.</div>` : '');
   };
   openSheet(`<div class="nav"><span></span><b>IOUs</b><button id="cx">Done</button></div>
@@ -1289,39 +1323,87 @@ const openIOU = () => {
     <div class="seg" id="idir"><button type="button" data-d="owed" aria-pressed="true">They owe me</button><button type="button" data-d="owe" aria-pressed="false">I owe them</button></div>
     <div class="list"><div class="fld"><label for="iw">Who</label><input id="iw" placeholder="Name"></div><div class="fld"><label for="ia2">Amount</label><input id="ia2" inputmode="decimal" placeholder="S$0"></div><div class="fld"><label for="it">For</label><input id="it" placeholder="e.g. Concert ticket"></div>
     <button type="button" class="row noic" id="iadd"><span class="t tint">Add</span><span></span></button></div><div class="err" id="iouerr"></div>
-    <div class="foot">IOUs don't change your budget. Split bills from the log land here too.</div>`);
+    <div class="foot">IOUs don't change your budget. Split bills and claims from the log land here too. Paid back is never counted as income. Not claimed moves the amount into that envelope's spending.</div>`);
   draw();
   $('cx').onclick = () => { closeSheet(); drawLog(); };
-  $('ioul').onclick = e => { const b = e.target.closest('.settle'); if (b) { ious[b.dataset.iou].done = true; draw(); } };
+  $('ioul').onclick = e => { const b = e.target.closest('.settle'); if (b) { settleIOU(+b.dataset.iou, b.classList.contains('nocl')); draw(); } };
   $('idir').onclick = e => { const b = e.target.closest('button'); if (!b) return; dir = b.dataset.d; [...$('idir').children].forEach(x => x.setAttribute('aria-pressed', x == b)); };
   $('iadd').onclick = () => { const w = $('iw').value.trim(), a = parseFloat($('ia2').value) || 0; if (!w || !(a > 0)) { $('iouerr').textContent = 'Add a name and an amount.'; return; } ious.push({who: w, a, t: $('it').value.trim() || 'IOU', d: TD, dir, done: false}); ['iw','ia2','it'].forEach(id => $(id).value = ''); $('iouerr').textContent = ''; draw(); };
 };
 
-/* card flips pot */
-const openFlips = () => {
-  let ty = 'buy';
+/* card flips pot: cash in and out (flips), plus every card's cost (stock) so each sale shows its profit */
+const openFlips = (pre) => {
+  let ty = pre ? 'sell' : 'buy';
+  const PL = ['Carousell','Card Pandamonium','Telegram group','Card show','Other'];
+  const plSel = id => `<select id="${id}">${PL.map(x => `<option>${x}</option>`).join('')}</select>`;
+  const forms = () => {
+    $('fform').innerHTML = ty == 'buy' ? `<div class="fld"><label for="fc">Card</label><input id="fc" placeholder="e.g. Saka Prizm Silver"></div><div class="fld"><label for="fa">Paid</label><input id="fa" inputmode="decimal" placeholder="S$0"></div><div class="fld"><label for="fp">Where</label>${plSel('fp')}</div>
+      <button type="button" class="row noic" id="fadd"><span class="t tint">Add to unsold cards</span><span></span></button>`
+    : ty == 'break' ? `<div class="fld"><label for="fc">Break</label><input id="fc" placeholder="e.g. UCL Chrome hobby, Spurs spot"></div><div class="fld"><label for="fa">Paid</label><input id="fa" inputmode="decimal" placeholder="S$0"></div><div class="fld"><label for="fp">Where</label>${plSel('fp')}</div>
+      <div class="fld full"><textarea id="fh" rows="4" placeholder="Hits, one per line. Add @ value to split by value, e.g.&#10;Son Auto @ 80&#10;Kulusevski Refractor @ 15&#10;Base x 6 @ 5" aria-label="Hits"></textarea></div>
+      <div class="row noic"><span class="t">Cost per card<small id="fhs">Split evenly unless every hit has a value</small></span><span></span></div><div id="fhp"></div>
+      <button type="button" class="row noic" id="fadd"><span class="t tint">Add break</span><span></span></button>`
+    : `<div class="fld"><label for="fs">Card</label><select id="fs">${unsold().sort((x,y) => x.c.localeCompare(y.c)).map(c => `<option value="${c.id}" ${pre == c.id ? 'selected' : ''}>${esc(c.c)} · cost ${S(c.cost)}</option>`).join('')}<option value="">Not in my list</option></select></div><div class="fld" id="fcw" hidden><label for="fc">Card</label><input id="fc" placeholder="Card name"></div>
+      <div class="fld"><label for="fa">Sold for</label><input id="fa" inputmode="decimal" placeholder="S$0"></div><div class="fld"><label for="ff">Fees</label><input id="ff" inputmode="decimal" placeholder="S$0, e.g. consignment cut"></div><div class="fld"><label for="fp">Where</label>${plSel('fp')}</div>
+      <div class="row noic"><span class="t">Profit on this card</span><span class="v num ink" id="fpr">-</span></div>
+      <button type="button" class="row noic" id="fadd"><span class="t tint">Record sale</span><span></span></button>`;
+    $('ferr').textContent = '';
+    if (ty == 'break') $('fh').oninput = $('fa').oninput = hp;
+    if (ty == 'sell') { const f = () => { $('fcw').hidden = !!$('fs').value; const c = stock.find(x => x.id == $('fs').value), a = parseFloat($('fa').value) || 0, fee = parseFloat($('ff').value) || 0; $('fpr').innerHTML = c && a ? (p => `<span style="color:${p >= 0 ? '#34c759' : '#ff3b30'}">${p >= 0 ? '+' : '-'}${S(Math.abs(p))}</span>`)(r2(a - fee - c.cost)) : '-'; }; $('fs').onchange = $('fa').oninput = $('ff').oninput = f; f(); }
+    $('fadd').onclick = add;
+  };
+  const hp = () => { const hits = parseHits($('fh').value), pr = parseFloat($('fa').value) || 0; if (!hits.length || !pr) { $('fhp').innerHTML = ''; return; } const {cs, byValue} = splitBreak(pr, hits); $('fhs').textContent = byValue ? 'Split by your value guesses' : 'Split evenly'; $('fhp').innerHTML = hits.map((h,i) => `<div class="row noic"><span class="t">${esc(h.c)}</span><span class="v num">${S(cs[i])}</span></div>`).join(''); };
+  const add = () => {
+    const a = r2(parseFloat($('fa').value) || 0), pl = $('fp').value;
+    if (ty == 'buy') { const c = $('fc').value.trim(); if (!c || !(a > 0)) { $('ferr').textContent = 'Add the card and an amount.'; return; } flips.push({d: TD, c, ty, a, pl}); stock.push({id: sid(), c, cost: a, d: TD, src: 'buy'}); }
+    else if (ty == 'break') {
+      const c = $('fc').value.trim() || 'Break', hits = parseHits($('fh').value);
+      if (!(a > 0) || !hits.length) { $('ferr').textContent = 'Add what you paid and at least one hit.'; return; }
+      const {cs} = splitBreak(a, hits);
+      flips.push({d: TD, c, ty: 'break', a, pl, n: hits.length}); hits.forEach((h,i) => stock.push({id: sid(), c: h.c, cost: cs[i], d: TD, src: 'break', brk: c}));
+    } else {
+      const fee = r2(parseFloat($('ff').value) || 0), it = stock.find(x => x.id == $('fs').value), c = it ? it.c : $('fc').value.trim();
+      if (!c || !(a > 0)) { $('ferr').textContent = 'Pick the card and add the price.'; return; }
+      if (fee >= a) { $('ferr').textContent = 'Fees are more than the sale price.'; return; }
+      flips.push({d: TD, c, ty: 'sell', a: r2(a - fee), pl, ...(fee ? {fee} : {}), ...(it ? {sid: it.id} : {})});
+      if (it) it.sold = {d: TD, a, fee, pl};
+    }
+    pre = null; draw(); forms();
+  };
   const draw = () => {
-    const m = flipMonth(ymOf(TODAY)), lm = flipMonth(ymOf(new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1))), mn = TODAY.toLocaleDateString('en-SG', {month:'short'});
+    const ym = ymOf(TODAY), m = flipMonth(ym), lm = flipMonth(ymOf(new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1))), mn = TODAY.toLocaleDateString('en-SG', {month:'short'});
+    const pm = flipProfit(ym), pt = flipProfit(), goal = +prefs.flipGoal || 1000, us = unsold(), sv = us.reduce((a,c) => a + c.cost, 0);
+    const sg = x => (x >= 0 ? '+' : '-') + S0(Math.abs(x));
     $('fbal').textContent = S(potBal());
-    $('fstat').innerHTML = [[mn + ' buys', S0(m.b)], [mn + ' sales', S0(m.sl)], [mn + ' net', (m.net >= 0 ? '+' : '-') + S0(Math.abs(m.net))]].map(([a,b]) => `<div><small>${a}</small><b class="num">${b}</b></div>`).join('');
-    $('fsub').textContent = `Last month: ${lm.net >= 0 ? '+' : '-'}${S0(Math.abs(lm.net))} net`;
-    $('flist2').innerHTML = [...flips].sort((x,y) => y.d.localeCompare(x.d)).map(f => `<div class="row noic"><span class="t">${esc(f.c)}<small>${f.ty == 'buy' ? 'Bought' : 'Sold'} · ${esc(f.pl)} · ${dLbl(pd(f.d))}</small></span><span class="v num" style="color:${f.ty == 'sell' ? '#34c759' : 'inherit'}">${f.ty == 'sell' ? '+' : '-'}${S(f.a)}</span></div>`).join('');
+    $('fstat').innerHTML = [[mn + ' spent', S0(m.b)], [mn + ' sales', S0(m.sl)], [mn + ' profit', sg(pm)]].map(([a,b]) => `<div><small>${a}</small><b class="num">${b}</b></div>`).join('');
+    $('fsub').textContent = `Cash ${sg(m.net)} this month · last month ${sg(lm.net)}`;
+    $('froad').innerHTML = `<div class="row noic" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Road to ${S0(goal)}</b><span class="num" style="color:var(--sec);font-size:15px">${S0(Math.max(0, pt))} profit</span></div><div class="bar" style="--c:#34c759;margin-top:8px"><i style="width:${Math.max(0, Math.min(100, pt / goal * 100))}%"></i></div></div><div class="fld"><label for="fgoal">Target</label><input id="fgoal" inputmode="decimal" value="${goal}"></div>`;
+    $('fgoal').onchange = () => { const v = parseFloat($('fgoal').value); if (v > 0) prefs.flipGoal = v; draw(); };
+    $('fstock').innerHTML = us.length ? us.sort((x,y) => y.d.localeCompare(x.d)).map(c => `<div class="row noic"><span class="t">${esc(c.c)}<small>${c.src == 'break' ? 'From ' + esc(c.brk) : 'Bought'} · ${dLbl(pd(c.d))}</small></span><span class="v" style="display:flex;align-items:center;gap:6px"><span class="num">${S(c.cost)}</span><button type="button" class="settle" data-sell="${c.id}">Sell</button><button type="button" class="settle nocl" data-rm="${c.id}" aria-label="Remove ${esc(c.c)}">✕</button></span></div>`).join('') : '<div class="row noic"><span class="t" style="color:var(--sec)">No unsold cards</span></div>';
+    $('fsth').innerHTML = `Unsold cards <small class="num">${us.length} · ${S0(sv)} at cost</small>`;
+    const tag = f => f.ty == 'buy' ? 'Bought' : f.ty == 'break' ? `Break · ${f.n} ${f.n == 1 ? 'hit' : 'hits'}` : `Sold${f.fee ? ` · ${S(f.fee)} fees` : ''}${(c => c ? ` · ${(p => (p >= 0 ? '+' : '-') + S(Math.abs(p)))(profitOf(c))} profit` : '')(stock.find(x => x.id == f.sid))}`;
+    $('flist2').innerHTML = [...flips].sort((x,y) => y.d.localeCompare(x.d)).map(f => `<div class="row noic"><span class="t">${esc(f.c)}<small>${tag(f)} · ${esc(f.pl)} · ${dLbl(pd(f.d))}</small></span><span class="v num" style="color:${f.ty == 'sell' ? '#34c759' : 'inherit'}">${f.ty == 'sell' ? '+' : '-'}${S(f.a)}</span></div>`).join('');
   };
   openSheet(`<div class="nav"><span></span><b>Card flips</b><button id="cx">Done</button></div>
     <div class="hero" style="margin-top:8px"><div class="k">Flip pot</div><div class="big num" id="fbal"></div><div class="cmp" id="fsub"></div></div>
     <div class="stat3" id="fstat"></div>
+    <div class="list" style="margin-top:12px" id="froad"></div>
     <div class="list" style="margin-top:12px"><div class="fld"><label for="fstart">Starting pot</label><input id="fstart" inputmode="decimal" value="${flipStart || ''}" placeholder="S$0"></div></div>
-    <div class="sh">Add a flip</div>
-    <div class="seg" id="fty"><button type="button" data-t="buy" aria-pressed="true">Bought</button><button type="button" data-t="sell" aria-pressed="false">Sold</button></div>
-    <div class="list"><div class="fld"><label for="fc">Card</label><input id="fc" placeholder="e.g. Saka Prizm Silver"></div><div class="fld"><label for="fa">Amount</label><input id="fa" inputmode="decimal" placeholder="S$0"></div><div class="fld"><label for="fp">Where</label><select id="fp"><option>Carousell</option><option>Card Pandamonium</option><option>Telegram group</option><option>Card show</option><option>Other</option></select></div>
-    <button type="button" class="row noic" id="fadd"><span class="t tint">Add to flip pot</span><span></span></button></div><div class="err" id="ferr"></div>
+    <div class="sh">Add</div>
+    <div class="seg" id="fty">${[['buy','Bought'],['break','Break'],['sell','Sold']].map(([k,l]) => `<button type="button" data-t="${k}" aria-pressed="${k == ty}">${l}</button>`).join('')}</div>
+    <div class="list" id="fform"></div><div class="err" id="ferr"></div>
+    <div class="sh" id="fsth"></div><div class="list" id="fstock"></div>
     <div class="sh">History</div><div class="list" id="flist2"></div>
-    <div class="foot">Flips use their own pot, so they never touch your envelopes or count as spending. Your PC buys still go in the Cards envelope. The starting pot is what you had for flipping before you began logging here.</div>`);
-  draw();
-  $('fstart').onchange = () => { flipStart = Math.round((parseFloat($('fstart').value) || 0) * 100) / 100; draw(); };
+    <div class="foot">Flips use their own pot, so they never touch your envelopes or count as spending. Your PC buys still go in the Cards envelope. Profit is the sale price minus fees minus what that card cost you. A break's price is shared across its hits. Tap ✕ on a card you're keeping or already sold before you started logging here.</div>`);
+  draw(); forms();
+  $('fstart').onchange = () => { flipStart = r2(parseFloat($('fstart').value) || 0); draw(); };
   $('cx').onclick = () => { closeSheet(); drawEnv(); };
-  $('fty').onclick = e => { const b = e.target.closest('button'); if (!b) return; ty = b.dataset.t; [...$('fty').children].forEach(x => x.setAttribute('aria-pressed', x == b)); };
-  $('fadd').onclick = () => { const c = $('fc').value.trim(), a = parseFloat($('fa').value) || 0; if (!c || !(a > 0)) { $('ferr').textContent = 'Add the card and an amount.'; return; } flips.push({d: TD, c, ty, a, pl: $('fp').value}); $('fc').value = ''; $('fa').value = ''; $('ferr').textContent = ''; draw(); };
+  $('fty').onclick = e => { const b = e.target.closest('button'); if (!b) return; ty = b.dataset.t; [...$('fty').children].forEach(x => x.setAttribute('aria-pressed', x == b)); forms(); };
+  $('fstock').onclick = e => {
+    const s1 = e.target.closest('[data-sell]'), rm = e.target.closest('[data-rm]');
+    if (s1) { pre = s1.dataset.sell; ty = 'sell'; [...$('fty').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.t == 'sell')); forms(); $('fa').focus({preventScroll:true}); }
+    if (rm) { if (rm.dataset.sure) { stock.splice(stock.findIndex(x => x.id == rm.dataset.rm), 1); draw(); if (ty == 'sell') forms(); } else { rm.dataset.sure = 1; rm.textContent = 'Remove?'; } }
+  };
 };
 
 /* first-launch budget setup */
@@ -1833,11 +1915,11 @@ const Vault = (() => {
 })();
 
 /* state: what gets encrypted and saved */
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.3.0';
 let seenTaps = [];
 const snapshot = () => ({v:1, acct, picked, fmt, theme, strict, prefs, perfMode, rcode,
   env: env.map(e => ({k: e.k, mb: e.mb, days: e.days, pace: e.pace, mpd: e.mpd || 0})),
-  incomes, extras, log, plans, pend, ious, flips, flipStart, pots, camp: [...camp], zeroDays: [...zeroDays], moved, moves, lastCS, giftsSaved, payNote,
+  incomes, extras, log, plans, pend, ious, flips, flipStart, stock, pots, camp: [...camp], zeroDays: [...zeroDays], moved, moves, lastCS, giftsSaved, payNote,
   lastBk: lastBk ? ds(lastBk) : null, asksLog, seenTaps});
 const fill = (arr, src) => { if (Array.isArray(src)) arr.splice(0, arr.length, ...src); };
 const restoreState = d => {
@@ -1845,7 +1927,8 @@ const restoreState = d => {
   Object.assign(acct, d.acct || {}); picked = !!d.picked; fmt = d.fmt || fmt; theme = d.theme || 'system'; strict = d.strict || 'normal'; perfMode = d.perfMode || 'week'; rcode = d.rcode || rcode;
   Object.assign(prefs, d.prefs || {});
   (d.env || []).forEach(x => { const e = E(x.k); if (e) Object.assign(e, {mb: +x.mb || 0, days: x.days || e.days, pace: x.pace || e.pace, mpd: x.mpd || e.mpd}); });
-  fill(incomes, d.incomes); extras = Array.isArray(d.extras) ? d.extras : []; fill(log, d.log); plans = d.plans || []; pend = d.pend || []; fill(ious, d.ious); fill(flips, d.flips); flipStart = +d.flipStart || 0; fill(pots, d.pots);
+  fill(incomes, d.incomes); extras = Array.isArray(d.extras) ? d.extras : []; fill(log, d.log); plans = d.plans || []; pend = d.pend || []; fill(ious, d.ious); fill(flips, d.flips); flipStart = +d.flipStart || 0;
+  if (Array.isArray(d.stock)) fill(stock, d.stock); else stock.splice(0, stock.length, ...flips.filter(f => f.ty == 'buy').map(f => ({id: sid(), c: f.c, cost: f.a, d: f.d, src: 'buy'}))); // older saves: past buys become unsold cards fill(pots, d.pots);
   camp.clear(); (d.camp || []).forEach(x => camp.add(x)); zeroDays.clear(); (d.zeroDays || []).forEach(x => zeroDays.add(x));
   moved = d.moved || {}; moves = d.moves || []; lastCS = d.lastCS || null; giftsSaved = +d.giftsSaved || 0; payNote = d.payNote || null;
   lastBk = d.lastBk ? pd(d.lastBk) : null; fill(asksLog, d.asksLog); seenTaps = d.seenTaps || [];
